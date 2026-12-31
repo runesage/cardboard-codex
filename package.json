@@ -1,0 +1,11 @@
+{
+  "name": "board-game-shelf",
+  "version": "1.0.0",
+  "description": "A curated board game collection tracker powered by BoardGameGeek data",
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync.js",
+    "build": "node scripts/build.js"
+  },
+  "license": "MIT"
+}
