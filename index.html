@@ -103,50 +103,62 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
 /* ═══ BOX SPINES ═══ */
 .box{
   width:100%;position:relative;cursor:pointer;outline:none;
-  overflow:hidden;
+  margin-bottom:2px;
   transition:transform .2s ease, box-shadow .2s ease;
 }
-.box:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
+.box:focus-visible .box-spine{outline:2px solid var(--pri);outline-offset:-2px}
 .box:hover{
-  transform:translateX(5px);
-  box-shadow:2px 0 10px rgba(0,0,0,.2);
+  transform:translateX(6px);
   z-index:5;
+}
+.box:hover .box-spine{
+  box-shadow:3px 2px 12px rgba(0,0,0,.35);
 }
 .box-spine{
   width:100%;
-  display:flex;align-items:center;padding:0 12px;gap:8px;
+  display:flex;align-items:center;padding:0 10px;gap:6px;
   position:relative;overflow:hidden;
+  border-radius:3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.2),
+    inset 0 -1px 0 rgba(0,0,0,.15),
+    0 1px 2px rgba(0,0,0,.12);
 }
+/* top bevel highlight */
 .box-spine::before{
   content:'';position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.1) 0%,transparent 25%,rgba(0,0,0,.08) 85%,rgba(0,0,0,.18) 100%);
-  pointer-events:none;z-index:1;
-}
-.box-spine::after{
-  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
-  background:rgba(0,0,0,.15);pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,
+    rgba(255,255,255,.18) 0%,
+    rgba(255,255,255,.04) 15%,
+    transparent 50%,
+    rgba(0,0,0,.06) 80%,
+    rgba(0,0,0,.14) 100%);
+  pointer-events:none;z-index:2;border-radius:3px;
 }
 .box-spine-img{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:center 30%;
-  filter:brightness(.6) saturate(1.15);
+  filter:saturate(1.1) contrast(1.05);
 }
 .box-spine-name{
-  font-family:var(--font-d);font-size:.88rem;color:#fff;
+  font-family:var(--font-d);font-size:.85rem;color:#fff;font-weight:600;
   text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 6px rgba(0,0,0,.3);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  position:relative;z-index:2;flex:1;
-  letter-spacing:.01em;
+  position:relative;z-index:3;flex:1;
+  letter-spacing:.02em;
+}
+.box-spine-name.has-art{
+  font-size:.78rem;font-weight:700;
+  text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.5),0 0 20px rgba(0,0,0,.3);
+  background:linear-gradient(90deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.2) 70%,transparent 100%);
+  padding:2px 8px 2px 4px;margin:-2px 0;border-radius:2px;
 }
 .box-spine-info{
-  font-size:.62rem;color:rgba(255,255,255,.65);
-  text-shadow:0 1px 2px rgba(0,0,0,.5);
-  white-space:nowrap;position:relative;z-index:2;
-  display:flex;align-items:center;gap:4px;
+  font-size:.6rem;color:rgba(255,255,255,.8);font-weight:600;
+  text-shadow:0 1px 3px rgba(0,0,0,.7);
+  white-space:nowrap;position:relative;z-index:3;
+  background:rgba(0,0,0,.3);padding:1px 5px;border-radius:2px;
 }
-.box-spine-dots{display:inline-flex;gap:1px}
-.box-spine-dot{width:4px;height:4px;border-radius:50%;border:1px solid rgba(255,255,255,.45);display:inline-block}
-.box-spine-dot.f{background:rgba(255,255,255,.8);border-color:rgba(255,255,255,.8)}
 
 /* ═══ POPOUT ═══ */
 #popout{
@@ -461,32 +473,36 @@ function getFiltered(){
 
 function spineHeight(g){
   const w=g.weight||2.5;
-  if(w<=1.5)return 50;
-  if(w<=2.5)return 58;
-  if(w<=3.5)return 66;
-  return 74;
+  if(w<=1.2)return 42;
+  if(w<=1.8)return 52;
+  if(w<=2.5)return 62;
+  if(w<=3.2)return 72;
+  if(w<=3.8)return 82;
+  return 92;
 }
 
 function renderBox(g){
   const hex=catHex(g.cat);
   const h=spineHeight(g);
   const hasImg=!!g.imageUrl;
-  const wn=Math.round(g.weight||0);
-  const wdots=Array.from({length:5},(_,i)=>`<span class="box-spine-dot${i<wn?' f':''}"></span>`).join('');
 
   const imgBg=hasImg
     ?`<img class="box-spine-img" src="${esc(g.imageUrl)}" alt="" loading="lazy" onerror="this.remove()">`
     :'';
 
-  const bgStyle=`background:linear-gradient(135deg,${lighten(hex,10)},${hex} 50%,${darken(hex,15)})`;
+  const bgStyle=hasImg
+    ?`background:${hex}`
+    :`background:linear-gradient(135deg,${lighten(hex,18)},${hex} 40%,${darken(hex,22)})`;
+
+  const nameClass=hasImg?'box-spine-name has-art':'box-spine-name';
 
   return`<div class="box" tabindex="0" data-id="${esc(g.id)}"
   onmouseenter="showPop(this,'${esc(g.id)}')" onmouseleave="hidePop()"
   onclick="hidePop();openDet('${esc(g.id)}')" onkeydown="if(event.key==='Enter'){hidePop();openDet('${esc(g.id)}')}">
 <div class="box-spine" style="height:${h}px;${bgStyle}">
 ${imgBg}
-<span class="box-spine-name">${esc(g.name)}</span>
-<span class="box-spine-info"><span>${g.players[0]}\u2013${g.players[1]}P</span><span class="box-spine-dots">${wdots}</span></span>
+<span class="${nameClass}">${esc(g.name)}</span>
+<span class="box-spine-info">${g.players[0]}\u2013${g.players[1]}P</span>
 </div>
 </div>`;
 }
