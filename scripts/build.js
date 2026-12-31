@@ -79,6 +79,7 @@ function main() {
     mechanics: (g.mechanics || []).slice(0, 5),
     bggId: g.bggId,
     bggUrl: g.bggUrl || (g.bggId ? `https://boardgamegeek.com/boardgame/${g.bggId}` : null),
+    imageUrl: g.imageUrl || g.thumbnail || null,
     expansions: (g.expansions || []).map((e) =>
       typeof e === "string" ? { name: e } : e
     ),

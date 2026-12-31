@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Board Game Shelf</title>
-<meta name="claude:search" content="A curated board game collection catalog with descriptions, player counts, complexity ratings, BoardGameGeek links, expansion checklists, and play session logging. Browse and filter a personal board game library.">
+<meta name="claude:search" content="A curated board game collection displayed as interactive wooden shelves with 3D game boxes. Browse, filter, track expansions, log plays, and find games for game night.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
@@ -18,6 +18,9 @@
   --font-d:'DM Serif Display',Georgia,serif;--font-b:'DM Sans',system-ui,sans-serif;
   --sh-s:0 1px 3px rgba(44,41,38,.05);--sh-m:0 4px 16px rgba(44,41,38,.08);
   --sh-l:0 12px 40px rgba(44,41,38,.12);--r:8px;
+  --shelf-top:#A0792C;--shelf-mid:#8B6914;--shelf-dark:#6B4F0C;--shelf-edge:#5A4008;
+  --shelf-grain:repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(0,0,0,.03) 40px,rgba(0,0,0,.03) 42px);
+  --wall:#E8E0D4;
   color-scheme:light;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -27,6 +30,9 @@
   --cat-coop:#4FC4BD;--cat-strat:#9B8FE0;--cat-party:#E0A844;--cat-card:#D09B8F;
   --cat-adv:#7FBDE5;--cat-deck:#8ABA5A;--cat-eng:#CAAA5A;--cat-soc:#D07FAD;--cat-dun:#BA6A9F;
   --sh-s:0 1px 3px rgba(0,0,0,.2);--sh-m:0 4px 16px rgba(0,0,0,.2);--sh-l:0 12px 40px rgba(0,0,0,.3);
+  --shelf-top:#5C4228;--shelf-mid:#4A3520;--shelf-dark:#3A2810;--shelf-edge:#2E1E0A;
+  --shelf-grain:repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.02) 40px,rgba(255,255,255,.02) 42px);
+  --wall:#22262C;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
@@ -36,15 +42,19 @@
   --cat-coop:#4FC4BD;--cat-strat:#9B8FE0;--cat-party:#E0A844;--cat-card:#D09B8F;
   --cat-adv:#7FBDE5;--cat-deck:#8ABA5A;--cat-eng:#CAAA5A;--cat-soc:#D07FAD;--cat-dun:#BA6A9F;
   --sh-s:0 1px 3px rgba(0,0,0,.2);--sh-m:0 4px 16px rgba(0,0,0,.2);--sh-l:0 12px 40px rgba(0,0,0,.3);
+  --shelf-top:#5C4228;--shelf-mid:#4A3520;--shelf-dark:#3A2810;--shelf-edge:#2E1E0A;
+  --shelf-grain:repeating-linear-gradient(90deg,transparent,transparent 40px,rgba(255,255,255,.02) 40px,rgba(255,255,255,.02) 42px);
+  --wall:#22262C;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{font-size:16px}
 body{font-family:var(--font-b);background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
 a{color:var(--pri);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header{padding:36px 0 20px;border-bottom:1px solid var(--border)}
-header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spacing:-.01em;text-wrap:balance}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{padding:36px 0 20px;border-bottom:1px solid var(--border);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spacing:-.01em;text-wrap:balance;display:flex;align-items:center;gap:10px}
+.h-icon{font-size:1.6rem;opacity:.7}
 .sub{color:var(--text-muted);font-size:.88rem;margin-top:2px}
 .stats{display:flex;gap:12px;flex-wrap:wrap;padding:20px 0}
 .st{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);padding:12px 18px;flex:1 1 100px;min-width:100px;box-shadow:var(--sh-s)}
@@ -67,37 +77,55 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
 .btn-a{background:var(--acc);color:#fff}.btn-a:hover{background:#b87a22}
 .btn-g{background:transparent;color:var(--pri);border:1px solid var(--border)}.btn-g:hover{background:var(--pri-soft)}
 .btn-sm{padding:6px 10px;font-size:.78rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;padding-bottom:40px}
-.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--sh-s);cursor:pointer;overflow:hidden;transition:box-shadow .15s,transform .15s}
-.card:hover{box-shadow:var(--sh-m);transform:translateY(-2px)}
-.card:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
-.card-ac{height:4px;width:100%}
-.card-b{padding:16px 18px 14px}
-.card-cat{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
-.card-nm{font-family:var(--font-d);font-size:1.15rem;line-height:1.3;margin-bottom:4px;text-wrap:balance}
-.card-st{font-size:.78rem;color:var(--text-muted);margin-bottom:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-.card-st span{white-space:nowrap}
-.card-w{font-size:.75rem;color:var(--text-muted);margin-bottom:8px;display:flex;align-items:center;gap:4px}
-.wdots{display:inline-flex;gap:2px}
-.wd{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--text-light)}
-.wd.f{background:var(--pri);border-color:var(--pri)}
-.card-desc{font-size:.82rem;color:var(--text-mid);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card-badges{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.badge{font-size:.68rem;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--bg);color:var(--text-muted);border:1px solid var(--border-lt)}
-.badge-e{background:var(--pri-soft);color:var(--pri);border-color:var(--pri-soft)}
-.badge-r{background:var(--acc-soft);color:var(--acc);border-color:var(--acc-soft)}
 
-/* modal */
+/* ── shelves ── */
+.shelves{padding-bottom:40px}
+.shelf-row{position:relative;margin-bottom:8px}
+.shelf-books{display:flex;flex-wrap:wrap;gap:10px;padding:16px 20px 0;min-height:190px;align-items:flex-end;position:relative;z-index:1}
+.shelf-plank{height:18px;background:linear-gradient(180deg,var(--shelf-top) 0%,var(--shelf-mid) 60%,var(--shelf-dark) 100%);border-radius:0 0 3px 3px;position:relative;box-shadow:0 4px 12px rgba(60,40,10,.18),0 2px 4px rgba(60,40,10,.12);z-index:2}
+.shelf-plank::before{content:'';position:absolute;inset:0;background:var(--shelf-grain);border-radius:inherit}
+.shelf-plank::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent);border-radius:3px 3px 0 0}
+.shelf-edge{height:10px;background:linear-gradient(180deg,var(--shelf-dark),var(--shelf-edge));border-radius:0 0 4px 4px;box-shadow:0 3px 8px rgba(40,25,5,.15);position:relative;z-index:2}
+
+/* ── game box ── */
+.box{width:120px;height:170px;position:relative;cursor:pointer;flex-shrink:0;perspective:600px;transition:transform .2s ease,filter .2s;will-change:transform;outline:none}
+.box:hover{transform:translateY(-18px);z-index:10}
+.box:focus-visible{outline:2px solid var(--pri);outline-offset:3px;border-radius:4px}
+.box-inner{width:100%;height:100%;position:relative;border-radius:4px 6px 4px 2px;overflow:hidden;box-shadow:2px 4px 10px rgba(30,20,5,.25),1px 1px 3px rgba(30,20,5,.15);transition:box-shadow .2s}
+.box:hover .box-inner{box-shadow:4px 8px 20px rgba(30,20,5,.35),2px 2px 6px rgba(30,20,5,.2)}
+.box-spine{position:absolute;left:0;top:0;bottom:0;width:12px;z-index:2;border-radius:4px 0 0 2px}
+.box-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 14px 10px 20px;text-align:center;overflow:hidden}
+.box-face.has-img{padding:0}
+.box-face.has-img img{width:100%;height:100%;object-fit:cover}
+.box-pattern{position:absolute;inset:0;opacity:.08;pointer-events:none}
+.box-title{font-family:var(--font-d);font-size:.78rem;color:#fff;line-height:1.25;text-shadow:0 1px 3px rgba(0,0,0,.4);position:relative;z-index:1;max-height:70px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;word-break:break-word}
+.box-meta{position:absolute;bottom:8px;left:14px;right:6px;display:flex;align-items:center;justify-content:space-between;z-index:1}
+.box-pl{font-size:.58rem;color:rgba(255,255,255,.85);background:rgba(0,0,0,.3);padding:2px 6px;border-radius:3px;font-weight:600;white-space:nowrap}
+.box-wdots{display:flex;gap:2px}
+.box-wd{width:5px;height:5px;border-radius:50%;border:1px solid rgba(255,255,255,.5)}
+.box-wd.f{background:rgba(255,255,255,.9);border-color:rgba(255,255,255,.9)}
+.box-tooltip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:6px 12px;border-radius:6px;font-size:.75rem;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;z-index:20;max-width:200px;text-align:center}
+.box-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--text)}
+.box:hover .box-tooltip{opacity:1}
+.box-badge{position:absolute;top:6px;right:6px;z-index:3;display:flex;flex-direction:column;gap:3px}
+.box-badge span{font-size:.55rem;font-weight:700;padding:1px 5px;border-radius:3px;background:rgba(0,0,0,.5);color:#fff;backdrop-filter:blur(4px)}
+
+.no-res{text-align:center;padding:48px 20px;color:var(--text-muted);font-size:.9rem;width:100%}
+
+/* ── modal ── */
 .ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;justify-content:center;align-items:flex-start;padding:40px 20px;overflow-y:auto}
 .ov.open{display:flex}
 .modal{background:var(--bg-card);border-radius:12px;max-width:620px;width:100%;box-shadow:var(--sh-l);position:relative;margin:auto}
+.m-cover{width:100%;height:200px;border-radius:12px 12px 0 0;overflow:hidden;position:relative}
+.m-cover img{width:100%;height:100%;object-fit:cover}
+.m-cover-ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
+.m-cover-ph .m-ph-title{font-family:var(--font-d);font-size:1.8rem;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4);text-align:center;text-wrap:balance}
 .mh{padding:24px 28px 0;display:flex;align-items:flex-start;gap:16px}
 .mh-t{flex:1;min-width:0}
 .m-cat{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
 .m-nm{font-family:var(--font-d);font-size:1.6rem;line-height:1.25;margin-bottom:8px;text-wrap:balance}
 .m-cls{background:none;border:none;font-size:1.4rem;color:var(--text-muted);cursor:pointer;padding:4px 8px;border-radius:6px;line-height:1;flex-shrink:0}
-.m-cls:hover{background:var(--bg);color:var(--text)}
-.m-cls:focus-visible{outline:2px solid var(--pri)}
+.m-cls:hover{background:var(--bg);color:var(--text)}.m-cls:focus-visible{outline:2px solid var(--pri)}
 .m-stats{display:flex;gap:16px;flex-wrap:wrap;padding:0 28px;margin-bottom:12px;font-variant-numeric:tabular-nums}
 .m-s{font-size:.82rem;color:var(--text-mid)}.m-s strong{color:var(--text);font-weight:600}
 .m-weight{display:flex;align-items:center;gap:5px;font-size:.82rem;color:var(--text-mid)}
@@ -137,27 +165,22 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
 .fg input:focus,.fg textarea:focus,.fg select:focus{outline:none;border-color:var(--pri)}
 .fg textarea{resize:vertical;min-height:50px}
 .notes-a{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:.84rem;resize:vertical;min-height:60px}
-.notes-a:focus{outline:none;border-color:var(--pri)}
-.notes-a::placeholder{color:var(--text-light)}
+.notes-a:focus{outline:none;border-color:var(--pri)}.notes-a::placeholder{color:var(--text-light)}
+.badge{font-size:.68rem;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--bg);color:var(--text-muted);border:1px solid var(--border-lt)}
 
 .log-list{display:flex;flex-direction:column;gap:8px;padding-bottom:40px}
 .log-e{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);font-size:.86rem}
 .log-g{font-family:var(--font-d);font-size:.95rem;min-width:140px}
 .log-d{color:var(--pri);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-.log-w{color:var(--text-mid);flex:1;min-width:0}
-.log-n{color:var(--text-muted);font-style:italic;flex:1;min-width:0}
+.log-w{color:var(--text-mid);flex:1;min-width:0}.log-n{color:var(--text-muted);font-style:italic;flex:1;min-width:0}
 
 .wl-list{display:flex;flex-direction:column;gap:8px;padding-bottom:40px}
 .wl-i{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--r);font-size:.88rem}
-.wl-nm{font-family:var(--font-d);font-size:1rem;flex:1}
-.wl-nt{color:var(--text-muted);flex:1;font-size:.84rem}
+.wl-nm{font-family:var(--font-d);font-size:1rem;flex:1}.wl-nt{color:var(--text-muted);flex:1;font-size:.84rem}
 
 .empty{text-align:center;padding:48px 20px;color:var(--text-muted);font-size:.9rem}
-.no-res{text-align:center;padding:48px 20px;color:var(--text-muted);font-size:.9rem;grid-column:1/-1}
-
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 20px;border-radius:var(--r);font-size:.84rem;font-weight:500;z-index:200;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
-
 .m2{max-width:440px}
 .m2 h2{font-family:var(--font-d);font-size:1.3rem;padding:24px 28px 16px}
 .m2 .fg{padding:0 28px;margin-bottom:12px}
@@ -167,9 +190,14 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
   header h1{font-size:1.5rem}
   .stats{gap:8px}.st{padding:10px 12px}.st .n{font-size:1.2rem}
   .finder{flex-direction:column;align-items:stretch;gap:8px}
-  .grid{grid-template-columns:1fr;gap:10px}
+  .box{width:95px;height:135px}
+  .box-title{font-size:.65rem}
+  .box-spine{width:8px}
+  .box-face{padding:8px 10px 8px 14px}
+  .shelf-books{gap:8px;padding:12px 12px 0;min-height:155px}
   .mh{padding:20px 20px 0}.m-nm{font-size:1.3rem}
   .m-stats,.m-rating,.m-desc,.m-mechs,.m-bgg,.msec{padding-left:20px;padding-right:20px}
+  .m-cover{height:150px}
   .tab{padding:10px 14px;font-size:.8rem}
   .log-e{flex-wrap:wrap;gap:6px}.log-g{min-width:auto}
   .ov{padding:20px 12px}
@@ -179,22 +207,24 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
 </style>
 </head>
 <body>
-<script type="application/json" id="games-data">[{"id":"t-i-m-e-stories","name":"T.I.M.E Stories","desc":"A cooperative narrative adventure where agents travel through time to prevent temporal faults. Each scenario is a unique story with puzzles, using a clever decksploring mechanic where rooms are revealed as cards across a panoramic display. The innovative time-loop structure means failed runs provide knowledge for future attempts.","players":[2,4],"time":90,"weight":2.4,"cat":"Cooperative","mechanics":["Cooperative Game","Dice Rolling","Hand Management","Storytelling"],"bggId":146508,"bggUrl":"https://boardgamegeek.com/boardgame/146508","expansions":[{"bggId":193258,"name":"T.I.M.E Stories: The Marcy Case"},{"bggId":197427,"name":"T.I.M.E Stories: A Prophecy of Dragons"},{"bggId":204992,"name":"T.I.M.E Stories: Under the Mask"},{"bggId":210625,"name":"T.I.M.E Stories: Expedition: Endurance"},{"bggId":228072,"name":"T.I.M.E Stories: Lumen Fidei"},{"bggId":243074,"name":"T.I.M.E Stories: Estrella Drive"},{"bggId":265030,"name":"T.I.M.E Stories: Madame"},{"bggId":265684,"name":"T.I.M.E Stories: Santo Tomas de Aquino"},{"bggId":300793,"name":"T.I.M.E Stories: Brotherhood of the Coast"}],"avgRating":7.1,"yearPublished":2015,"designers":["Peggy Chassenet","Manuel Rozoy"],"ownedExpansions":[],"notes":""},{"id":"pandemic","name":"Pandemic","desc":"The classic cooperative game where your team races to cure four deadly diseases spreading across the globe. Every turn is a tense puzzle of containment, resource sharing, and coordination as outbreaks chain across cities. Simple enough for newcomers yet deep enough to challenge experienced groups.","players":[2,4],"time":45,"weight":2.4,"cat":"Cooperative","mechanics":["Action Points","Cooperative Game","Hand Management","Point-to-Point Movement","Set Collection"],"bggId":30549,"bggUrl":"https://boardgamegeek.com/boardgame/30549","expansions":[{"bggId":40849,"name":"Pandemic: On the Brink"},{"bggId":137136,"name":"Pandemic: In the Lab"},{"bggId":169600,"name":"Pandemic: State of Emergency"}],"avgRating":7.6,"yearPublished":2008,"designers":["Matt Leacock"],"ownedExpansions":[],"notes":""},{"id":"betrayal-at-house-on-the-hill","name":"Betrayal at House on the Hill","desc":"Build a haunted mansion tile by tile as you explore its rooms, then midway through the game one player becomes the traitor. With 50 unique haunt scenarios triggered by different combinations of omens and rooms, the twist is different every time. A thematic horror experience that blends exploration with dramatic betrayal.","players":[3,6],"time":60,"weight":2.4,"cat":"Cooperative","mechanics":["Cooperative Game","Dice Rolling","Modular Board","Player Elimination","Role Playing"],"bggId":10547,"bggUrl":"https://boardgamegeek.com/boardgame/10547","expansions":[{"bggId":218621,"name":"Betrayal at House on the Hill: Widow's Walk"},{"bggId":295682,"name":"Betrayal at House on the Hill: Upgrade Kit"}],"avgRating":7.1,"yearPublished":2004,"designers":["Rob Daviau","Bruce Glassco","Bill McQuillan"],"ownedExpansions":[],"notes":""},{"id":"hegemony-lead-your-class-to-victory","name":"Hegemony: Lead Your Class to Victory","desc":"An asymmetric political-economic simulation where each player controls a different social class — the working class, middle class, capitalist class, or the state. Navigate legislation, labor markets, and taxation in a deeply thematic game that models real economic tensions. Crunchy, confrontational, and surprisingly educational.","players":[2,4],"time":150,"weight":4.1,"cat":"Engine Building","mechanics":["Asymmetric Powers","Hand Management","Negotiation","Variable Player Powers","Worker Placement"],"bggId":321608,"bggUrl":"https://boardgamegeek.com/boardgame/321608","expansions":[{"bggId":386498,"name":"Hegemony: Historical Events Mini-Expansion"}],"avgRating":8.1,"yearPublished":2023,"designers":["Vangelis Bagiartakis"],"ownedExpansions":[],"notes":""},{"id":"twilight-imperium-fourth-edition","name":"Twilight Imperium: Fourth Edition","desc":"The granddaddy of epic space opera board games. Build a galactic empire, wage wars, broker alliances, and play political games in an all-day experience that rewards every hour invested. A rite of passage for serious gamers, blending area control, negotiation, and variable faction powers into one massive experience.","players":[3,6],"time":480,"weight":4.2,"cat":"Adventure","mechanics":["Action Points","Area Majority / Influence","Dice Rolling","Modular Board","Trading"],"bggId":233078,"bggUrl":"https://boardgamegeek.com/boardgame/233078","expansions":[{"bggId":290529,"name":"Twilight Imperium: Fourth Edition – Prophecy of Kings"},{"bggId":365498,"name":"Twilight Imperium: Fourth Edition – Codex Volume I: Ordinian"},{"bggId":365499,"name":"Twilight Imperium: Fourth Edition – Codex Volume II: Affinity"},{"bggId":365500,"name":"Twilight Imperium: Fourth Edition – Codex Volume III: Vigil"}],"avgRating":8.6,"yearPublished":2017,"designers":["Dane Beltrami","Corey Konieczka","Christian T. Petersen"],"ownedExpansions":[],"notes":""},{"id":"firefly-the-game","name":"Firefly: The Game","desc":"Fly your Firefly-class ship across the 'Verse, hire crew, take jobs, and try not to get caught by the Alliance or eaten by Reavers. A love letter to the show that captures its spirit of scrappy frontier survival with pick-up-and-deliver gameplay. Rich in theme with a large modular board.","players":[1,4],"time":120,"weight":2.8,"cat":"Adventure","mechanics":["Dice Rolling","Hand Management","Pick-Up and Deliver","Point-to-Point Movement"],"bggId":138161,"bggUrl":"https://boardgamegeek.com/boardgame/138161","expansions":[{"bggId":156893,"name":"Firefly: The Game – Breakin' Atmo"},{"bggId":160764,"name":"Firefly: The Game – Pirates & Bounty Hunters"},{"bggId":167413,"name":"Firefly: The Game – Blue Sun"},{"bggId":180997,"name":"Firefly: The Game – Kalidasa"},{"bggId":180998,"name":"Firefly: The Game – Crime & Punishment"},{"bggId":193813,"name":"Firefly: The Game – Jetwash"},{"bggId":193814,"name":"Firefly: The Game – Esmeralda"}],"avgRating":7.3,"yearPublished":2013,"designers":["Aaron Dill","John Kovaleski","Sean Sweigart"],"ownedExpansions":[],"notes":""},{"id":"gloomhaven-jaws-of-the-lion","name":"Gloomhaven: Jaws of the Lion","desc":"A streamlined entry into the Gloomhaven universe with a brilliant tutorial that teaches as you play. All the tactical dungeon-crawling depth of its big sibling in a more approachable package with a persistent 25-scenario campaign. Features four new characters and uses a scenario book instead of map tiles.","players":[1,4],"time":60,"weight":3.6,"cat":"Cooperative","mechanics":["Campaign / Battle Card Driven","Cooperative Game","Grid Movement","Hand Management","Simultaneous Action Selection"],"bggId":291457,"bggUrl":"https://boardgamegeek.com/boardgame/291457","expansions":[],"avgRating":8.4,"yearPublished":2020,"designers":["Isaac Childres"],"ownedExpansions":[],"notes":""},{"id":"the-lord-of-the-rings-journeys-in-middle-earth","name":"The Lord of the Rings: Journeys in Middle-Earth","desc":"An app-driven cooperative adventure game set in Tolkien's world. Explore iconic locations, battle enemies, and quest your way through campaigns that evolve based on your choices and successes. The companion app handles enemy AI, map reveals, and narrative branching.","players":[1,5],"time":90,"weight":2.8,"cat":"Cooperative","mechanics":["App-Driven","Campaign / Battle Card Driven","Cooperative Game","Deck Construction","Modular Board"],"bggId":269385,"bggUrl":"https://boardgamegeek.com/boardgame/269385","expansions":[{"bggId":295498,"name":"The Lord of the Rings: Journeys in Middle-Earth – Villains of Eriador Figure Pack"},{"bggId":295499,"name":"The Lord of the Rings: Journeys in Middle-Earth – Dwellers of Darkness Figure Pack"},{"bggId":300825,"name":"The Lord of the Rings: Journeys in Middle-Earth – Shadowed Paths"},{"bggId":334065,"name":"The Lord of the Rings: Journeys in Middle-Earth – Spreading War"},{"bggId":300826,"name":"The Lord of the Rings: Journeys in Middle-Earth – Scourges of the Wastes Figure Pack"}],"avgRating":7.7,"yearPublished":2019,"designers":["Nathan I. Hajek","Grace Holdinghaus"],"ownedExpansions":[],"notes":""},{"id":"the-quacks-of-quedlinburg","name":"The Quacks of Quedlinburg","desc":"Push-your-luck bag building at its finest. Draw ingredient chips to brew potions — the further you push, the bigger the payoff, but add one too many cherry bombs and your pot explodes. A delightful mix of tension and strategy with a catch-up mechanism that keeps everyone in the race.","players":[2,4],"time":45,"weight":1.9,"cat":"Strategy","mechanics":["Bag Building","Catch the Leader","Deck Construction","Press Your Luck"],"bggId":244521,"bggUrl":"https://boardgamegeek.com/boardgame/244521","expansions":[{"bggId":269196,"name":"The Quacks of Quedlinburg: The Herb Witches"},{"bggId":330506,"name":"The Quacks of Quedlinburg: The Alchemists"},{"bggId":371251,"name":"The Quacks of Quedlinburg: Mega Box – Wolfgang's Exchange Office"}],"avgRating":7.9,"yearPublished":2018,"designers":["Wolfgang Warsch"],"ownedExpansions":[],"notes":""},{"id":"catan","name":"Catan","desc":"The gateway game that launched modern board gaming into the mainstream. Trade resources, build settlements and cities, and compete for dominance on a modular hex island. Simple to teach and endlessly replayable thanks to the variable board setup and player-driven trading economy.","players":[3,4],"time":90,"weight":2.3,"cat":"Engine Building","mechanics":["Dice Rolling","Hand Management","Modular Board","Network and Route Building","Trading"],"bggId":13,"bggUrl":"https://boardgamegeek.com/boardgame/13","expansions":[{"bggId":926,"name":"Catan: 5-6 Player Extension"},{"bggId":325,"name":"Catan: Seafarers"},{"bggId":926,"name":"Catan: Seafarers – 5-6 Player Extension"},{"bggId":926,"name":"Catan: Cities & Knights"},{"bggId":926,"name":"Catan: Cities & Knights – 5-6 Player Extension"},{"bggId":27760,"name":"Catan: Traders & Barbarians"},{"bggId":135378,"name":"Catan: Explorers & Pirates"},{"bggId":206841,"name":"Catan: Crop Trust"}],"avgRating":7.1,"yearPublished":1995,"designers":["Klaus Teuber"],"ownedExpansions":[],"notes":""},{"id":"unrivaled","name":"Unrivaled","desc":"A tactical two-player combat game where iconic characters face off with unique decks and abilities. Fast, asymmetric, and endlessly replayable as different matchups create entirely different dynamics. Each character plays completely differently.","players":[2,2],"time":30,"weight":2,"cat":"Card Game","mechanics":["Action Points","Hand Management","Variable Player Powers"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Unrivaled","expansions":[],"avgRating":0,"yearPublished":null,"designers":[],"ownedExpansions":[],"notes":""},{"id":"the-red-dragon-inn","name":"The Red Dragon Inn","desc":"Your D&D adventure is over — now it's time to drink at the tavern. A hilarious party game of gambling, drinking, and trying to be the last adventurer standing before you pass out or run out of gold. Each character has a unique deck reflecting their personality.","players":[2,4],"time":45,"weight":1.5,"cat":"Party","mechanics":["Betting and Bluffing","Hand Management","Player Elimination","Take That"],"bggId":24310,"bggUrl":"https://boardgamegeek.com/boardgame/24310","expansions":[{"bggId":54369,"name":"The Red Dragon Inn 2"},{"bggId":103886,"name":"The Red Dragon Inn 3"},{"bggId":128386,"name":"The Red Dragon Inn 4"},{"bggId":170143,"name":"The Red Dragon Inn 5: The Character Trove"},{"bggId":221441,"name":"The Red Dragon Inn 6: Villains"},{"bggId":265459,"name":"The Red Dragon Inn 7: The Tavern Crew"},{"bggId":316413,"name":"The Red Dragon Inn 8: Pub Crawl"},{"bggId":108087,"name":"The Red Dragon Inn: Allies – Pooky"},{"bggId":136192,"name":"The Red Dragon Inn: Allies – Witchdoctor Natyli"},{"bggId":148141,"name":"The Red Dragon Inn: Allies – Erin the Ever-Changing"},{"bggId":164224,"name":"The Red Dragon Inn: Allies – Cormac the Mighty"},{"bggId":185789,"name":"The Red Dragon Inn: Allies – Brother Bastian"},{"bggId":185790,"name":"The Red Dragon Inn: Allies – Halden the Unhinged"},{"bggId":199045,"name":"The Red Dragon Inn: Allies – Ohava vs. Murgath"},{"bggId":221445,"name":"The Red Dragon Inn: Allies – Spyke and Flower"},{"bggId":243381,"name":"The Red Dragon Inn: Allies – Adonis vs. the Lich King"}],"avgRating":6.6,"yearPublished":2007,"designers":["Geoff Bottone","Colleen Skadl","Jeff Yaus"],"ownedExpansions":[],"notes":""},{"id":"boss-monster-the-dungeon-building-card-game","name":"Boss Monster: The Dungeon Building Card Game","desc":"Build a side-scrolling dungeon to lure and defeat heroes, retro pixel-art style. Each room you add is a trap, and you need to kill heroes before they reach your boss at the end. Light strategy with charming 8-bit aesthetics and take-that interactions.","players":[2,4],"time":20,"weight":1.7,"cat":"Card Game","mechanics":["Card Drafting","Hand Management","Set Collection","Take That"],"bggId":131835,"bggUrl":"https://boardgamegeek.com/boardgame/131835","expansions":[{"bggId":164851,"name":"Boss Monster: Tools of Hero-Kind"},{"bggId":170395,"name":"Boss Monster 2: The Next Level"},{"bggId":193891,"name":"Boss Monster: Crash Landing"},{"bggId":221383,"name":"Boss Monster: Rise of the Minibosses"},{"bggId":254562,"name":"Boss Monster: Vault of Villains"},{"bggId":309461,"name":"Boss Monster: The Playmat"}],"avgRating":5.9,"yearPublished":2013,"designers":["Johnny O'Neal","Chris O'Neal"],"ownedExpansions":[],"notes":""},{"id":"miskatonic-university-the-restricted-collection","name":"Miskatonic University: The Restricted Collection","desc":"A Lovecraftian card game set in the infamous university. Manage your studies and sanity while uncovering eldritch horrors lurking in the library stacks. Balance acquiring forbidden knowledge against the creeping madness it brings.","players":[1,4],"time":45,"weight":1.8,"cat":"Card Game","mechanics":["Hand Management","Press Your Luck","Set Collection"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Miskatonic+University","expansions":[],"avgRating":0,"yearPublished":null,"designers":[],"ownedExpansions":[],"notes":""},{"id":"forbidden-island","name":"Forbidden Island","desc":"A cooperative race to collect four sacred treasures from a sinking island before it disappears beneath the waves. Elegant, quick to teach, and a perfect introduction to cooperative board games. Designed by Matt Leacock as a family-friendly companion to Pandemic.","players":[2,4],"time":30,"weight":1.7,"cat":"Cooperative","mechanics":["Action Points","Cooperative Game","Grid Movement","Hand Management","Modular Board"],"bggId":65244,"bggUrl":"https://boardgamegeek.com/boardgame/65244","expansions":[],"avgRating":6.8,"yearPublished":2010,"designers":["Matt Leacock"],"ownedExpansions":[],"notes":""},{"id":"sherlock-holmes-consulting-detective-the-thames-murders-other-cases","name":"Sherlock Holmes Consulting Detective: The Thames Murders & Other Cases","desc":"Solve Victorian-era cases by reading newspaper clippings, interviewing witnesses at their addresses, and following leads across a detailed map of London. A purely deductive experience with no dice and no luck — just your wits pitted against the great detective himself.","players":[1,8],"time":90,"weight":2.7,"cat":"Cooperative","mechanics":["Cooperative Game","Storytelling"],"bggId":2511,"bggUrl":"https://boardgamegeek.com/boardgame/2511","expansions":[{"bggId":204305,"name":"Sherlock Holmes Consulting Detective: Jack the Ripper & West End Adventures"},{"bggId":252112,"name":"Sherlock Holmes Consulting Detective: Carlton House & Queen's Park"},{"bggId":323246,"name":"Sherlock Holmes Consulting Detective: The Baker Street Irregulars"}],"avgRating":7.7,"yearPublished":1981,"designers":["Raymond Edwards","Suzanne Goldberg","Gary Grady"],"ownedExpansions":[],"notes":""},{"id":"choose-your-own-adventure-house-of-danger","name":"Choose Your Own Adventure: House of Danger","desc":"A Choose Your Own Adventure game brought to the tabletop. Navigate absurd twists and impossible scenarios in a campy, fun romp where every bad decision leads to a more entertaining story. Played over five chapters with psychic scale and danger meter mechanics.","players":[1,99],"time":60,"weight":1.3,"cat":"Cooperative","mechanics":["Cooperative Game","Storytelling","Variable Player Powers"],"bggId":249803,"bggUrl":"https://boardgamegeek.com/boardgame/249803","expansions":[],"avgRating":5.4,"yearPublished":2018,"designers":["Prospero Hall"],"ownedExpansions":[],"notes":""},{"id":"mage-wars-arena","name":"Mage Wars Arena","desc":"Two mages face off in an arena, summoning creatures and casting spells from fully customizable spellbooks. No random card draws — you choose exactly which spell to prepare each round from your entire book. Deep, strategic, and intensely satisfying for dedicated duelists.","players":[2,2],"time":90,"weight":4,"cat":"Adventure","mechanics":["Action Points","Dice Rolling","Grid Movement","Simultaneous Action Selection","Variable Player Powers"],"bggId":101721,"bggUrl":"https://boardgamegeek.com/boardgame/101721","expansions":[{"bggId":148108,"name":"Mage Wars Arena: Forcemaster vs. Warlord Expansion Set"},{"bggId":164242,"name":"Mage Wars Arena: Druid vs. Necromancer Expansion Set"},{"bggId":148107,"name":"Mage Wars Arena: Conquest of Kumanjaro"},{"bggId":172503,"name":"Mage Wars Arena: Paladin vs. Siren Expansion Set"},{"bggId":172504,"name":"Mage Wars Arena: Battlegrounds – Domination"},{"bggId":195149,"name":"Mage Wars Arena: Lost Grimoire Volume 1"},{"bggId":195150,"name":"Mage Wars Arena: Lost Grimoire Volume 2"}],"avgRating":7.7,"yearPublished":2012,"designers":["Bryan Pope"],"ownedExpansions":[],"notes":""},{"id":"fire-of-eidolon","name":"Fire of Eidolon","desc":"A cooperative dungeon crawl where heroes work together to restore a sacred flame before darkness consumes the world. Navigate rooms, fight monsters, and coordinate your team's unique abilities. Features real-time and turn-based modes for different experiences.","players":[1,6],"time":60,"weight":2.3,"cat":"Cooperative","mechanics":["Cooperative Game","Dice Rolling","Modular Board","Variable Player Powers"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Fire+of+Eidolon","expansions":[],"avgRating":0,"yearPublished":2020,"designers":[],"ownedExpansions":[],"notes":""},{"id":"the-colonists","name":"The Colonists","desc":"A massive civilization-building euro game spanning four distinct eras of development. Build your colony from a tiny settlement into a thriving empire through careful resource management, strategic building placement, and long-term planning. Games can stretch for hours across all eras or be shortened by playing select ones.","players":[1,4],"time":180,"weight":4.2,"cat":"Engine Building","mechanics":["Modular Board","Network and Route Building","Resource Management","Worker Placement"],"bggId":192836,"bggUrl":"https://boardgamegeek.com/boardgame/192836","expansions":[],"avgRating":7.5,"yearPublished":2016,"designers":["Tim Puls"],"ownedExpansions":[],"notes":""},{"id":"wyrmspan","name":"Wyrmspan","desc":"The spiritual successor to Wingspan, but with dragons. Build a dragon sanctuary across three different caverns, each offering unique abilities and combos. Gorgeous art and satisfying engine-building gameplay with a mythical twist on a familiar framework.","players":[1,5],"time":75,"weight":2.7,"cat":"Card Game","mechanics":["Card Drafting","Contracts","End Game Bonuses","Engine Building","Hand Management"],"bggId":410201,"bggUrl":"https://boardgamegeek.com/boardgame/410201","expansions":[],"avgRating":7.7,"yearPublished":2024,"designers":["Connie Vogelmann"],"ownedExpansions":[],"notes":""},{"id":"battlestar-galactica-the-board-game","name":"Battlestar Galactica: The Board Game","desc":"Trust no one. A tense social deduction game where hidden Cylon infiltrators sabotage humanity's desperate journey to Earth. Skill checks, crises, and accusations build to dramatic reveals. Widely considered the best hidden traitor game ever made, dripping with theme from the TV series.","players":[3,6],"time":180,"weight":3.3,"cat":"Cooperative","mechanics":["Cooperative Game","Dice Rolling","Hand Management","Hidden Roles","Variable Player Powers"],"bggId":37111,"bggUrl":"https://boardgamegeek.com/boardgame/37111","expansions":[{"bggId":85905,"name":"Battlestar Galactica: The Board Game – Pegasus Expansion"},{"bggId":110337,"name":"Battlestar Galactica: The Board Game – Exodus Expansion"},{"bggId":141648,"name":"Battlestar Galactica: The Board Game – Daybreak Expansion"}],"avgRating":7.5,"yearPublished":2008,"designers":["Corey Konieczka"],"ownedExpansions":[],"notes":""},{"id":"dominion","name":"Dominion","desc":"The game that invented the deck-building genre. Buy cards from a shared market to build an engine of actions, treasures, and victory points. With hundreds of possible kingdom setups, no two games play the same. Elegant mechanics that have inspired an entire category of games.","players":[2,4],"time":30,"weight":2.4,"cat":"Card Game","mechanics":["Deck Construction","Hand Management"],"bggId":36218,"bggUrl":"https://boardgamegeek.com/boardgame/36218","expansions":[{"bggId":40834,"name":"Dominion: Intrigue"},{"bggId":51811,"name":"Dominion: Seaside"},{"bggId":66098,"name":"Dominion: Alchemy"},{"bggId":66690,"name":"Dominion: Prosperity"},{"bggId":90850,"name":"Dominion: Cornucopia"},{"bggId":104557,"name":"Dominion: Hinterlands"},{"bggId":125403,"name":"Dominion: Dark Ages"},{"bggId":137166,"name":"Dominion: Guilds"},{"bggId":171915,"name":"Dominion: Adventures"},{"bggId":209418,"name":"Dominion: Empires"},{"bggId":232452,"name":"Dominion: Nocturne"},{"bggId":257673,"name":"Dominion: Renaissance"},{"bggId":300244,"name":"Dominion: Menagerie"},{"bggId":344048,"name":"Dominion: Allies"},{"bggId":356033,"name":"Dominion: Plunder"},{"bggId":397598,"name":"Dominion: Rising Sun"}],"avgRating":7.6,"yearPublished":2008,"designers":["Donald X. Vaccarino"],"ownedExpansions":[],"notes":""},{"id":"eldritch-horror","name":"Eldritch Horror","desc":"Travel the globe investigating mysteries, closing interdimensional gates, and fighting cosmic horrors in this sprawling Lovecraftian epic. Each Ancient One brings a unique doomsday to prevent, with encounters that tell vivid pulp-adventure stories. A streamlined successor to Arkham Horror with massive replayability.","players":[1,8],"time":180,"weight":3.3,"cat":"Cooperative","mechanics":["Cooperative Game","Dice Rolling","Point-to-Point Movement","Variable Player Powers"],"bggId":146021,"bggUrl":"https://boardgamegeek.com/boardgame/146021","expansions":[{"bggId":154842,"name":"Eldritch Horror: Forsaken Lore"},{"bggId":164167,"name":"Eldritch Horror: Mountains of Madness"},{"bggId":178174,"name":"Eldritch Horror: Strange Remnants"},{"bggId":181817,"name":"Eldritch Horror: Under the Pyramids"},{"bggId":199703,"name":"Eldritch Horror: Signs of Carcosa"},{"bggId":211988,"name":"Eldritch Horror: The Dreamlands"},{"bggId":234671,"name":"Eldritch Horror: Cities in Ruin"},{"bggId":249552,"name":"Eldritch Horror: Masks of Nyarlathotep"}],"avgRating":7.9,"yearPublished":2013,"designers":["Corey Konieczka","Nikki Valens"],"ownedExpansions":[],"notes":""},{"id":"wingspan","name":"Wingspan","desc":"Attract birds to your wildlife preserves in this gorgeous engine-building game. Each bird you play triggers a cascade of abilities across your three habitats. Beautifully illustrated with real ornithological facts, satisfying combos, and a peaceful competitive experience.","players":[1,5],"time":55,"weight":2.4,"cat":"Card Game","mechanics":["Card Drafting","Dice Rolling","End Game Bonuses","Engine Building","Hand Management"],"bggId":266192,"bggUrl":"https://boardgamegeek.com/boardgame/266192","expansions":[{"bggId":290837,"name":"Wingspan: European Expansion"},{"bggId":300580,"name":"Wingspan: Oceania Expansion"},{"bggId":353218,"name":"Wingspan: Asia"},{"bggId":393498,"name":"Wingspan: Nesting Box"}],"avgRating":8.1,"yearPublished":2019,"designers":["Elizabeth Hargrave"],"ownedExpansions":[],"notes":""},{"id":"ark-nova","name":"Ark Nova","desc":"Design and build a modern zoo, balancing conservation efforts with visitor appeal. Play cards from a rotating action row to build enclosures, sponsor projects, and house animals from around the world. A meaty strategy game with deeply satisfying combos and long-term planning.","players":[1,4],"time":120,"weight":3.7,"cat":"Engine Building","mechanics":["Card Drafting","End Game Bonuses","Hand Management","Income","Open Drafting"],"bggId":342942,"bggUrl":"https://boardgamegeek.com/boardgame/342942","expansions":[{"bggId":368966,"name":"Ark Nova: Marine Worlds"},{"bggId":379562,"name":"Ark Nova: Zoo Map Pack 1"}],"avgRating":8.5,"yearPublished":2021,"designers":["Mathias Wigge"],"ownedExpansions":[],"notes":""},{"id":"mysterium","name":"Mysterium","desc":"One player is a ghost sending cryptic dream-visions to psychic investigators trying to solve their murder. The ghost can only communicate through beautifully surreal illustrated cards. Think Dixit meets Clue — a cooperative deduction game with stunning artwork and tense reveals.","players":[2,7],"time":42,"weight":1.9,"cat":"Cooperative","mechanics":["Communication Limits","Cooperative Game","Hand Management"],"bggId":181304,"bggUrl":"https://boardgamegeek.com/boardgame/181304","expansions":[{"bggId":199693,"name":"Mysterium: Hidden Signs"},{"bggId":226077,"name":"Mysterium: Secrets & Lies"}],"avgRating":7.2,"yearPublished":2015,"designers":["Oleksandr Nevskiy","Oleg Sidorenko"],"ownedExpansions":[],"notes":""},{"id":"hues-and-cues","name":"Hues and Cues","desc":"Give one or two-word clues to get others to guess your specific color on a board of 480 hues. Simple concept, surprisingly addictive, and reveals just how differently people perceive color and language. A wonderful icebreaker for groups of any size.","players":[3,10],"time":30,"weight":1,"cat":"Party","mechanics":["Communication Limits","Voting"],"bggId":300778,"bggUrl":"https://boardgamegeek.com/boardgame/300778","expansions":[],"avgRating":7.1,"yearPublished":2020,"designers":["Scott Brady"],"ownedExpansions":[],"notes":""},{"id":"the-gamemakers","name":"The Gamemakers","desc":"A meta board game about designing and publishing board games. Manage resources and creativity while navigating the competitive tabletop industry. A fun, thematic experience for anyone who loves the hobby.","players":[2,4],"time":50,"weight":2.5,"cat":"Engine Building","mechanics":["Resource Management","Worker Placement"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=The+Gamemakers","expansions":[],"avgRating":0,"yearPublished":null,"designers":[],"ownedExpansions":[],"notes":""},{"id":"here-to-slay","name":"Here to Slay","desc":"Assemble a party of heroes with unique class abilities and compete to slay monsters before your opponents. Light, colorful, and competitive with beautiful card art. Combines strategic team-building with take-that card play for accessible fun.","players":[2,6],"time":40,"weight":1.6,"cat":"Card Game","mechanics":["Dice Rolling","Hand Management","Set Collection","Take That"],"bggId":299766,"bggUrl":"https://boardgamegeek.com/boardgame/299766","expansions":[{"bggId":332084,"name":"Here to Slay: Warriors & Druids Expansion Pack"},{"bggId":332085,"name":"Here to Slay: Berserkers & Necromancers Expansion Pack"},{"bggId":374428,"name":"Here to Slay: The Shadowbane Expansion"}],"avgRating":6.8,"yearPublished":2020,"designers":["Ramy Badie"],"ownedExpansions":[],"notes":""},{"id":"canvas","name":"Canvas","desc":"Layer transparent cards to create paintings, then score based on artistic criteria like composition, texture, and tone. A uniquely beautiful game that produces actual art you want to show off. The layering mechanic is tactile and unlike anything else in board gaming.","players":[1,5],"time":30,"weight":1.7,"cat":"Card Game","mechanics":["Card Drafting","Layering","Set Collection"],"bggId":290236,"bggUrl":"https://boardgamegeek.com/boardgame/290236","expansions":[{"bggId":345621,"name":"Canvas: Reflections"},{"bggId":384621,"name":"Canvas: Finishing Touches"}],"avgRating":7,"yearPublished":2021,"designers":["Jeff Chin","Andrew Nerger"],"ownedExpansions":[],"notes":""},{"id":"spaceteam","name":"Spaceteam","desc":"Frantic real-time cooperative card game where everyone shouts instructions at each other simultaneously while trying to fix a malfunctioning spaceship. Five minutes of pure chaos, laughter, and desperately passed cards. Based on the mobile app of the same name.","players":[3,6],"time":5,"weight":1.1,"cat":"Cooperative","mechanics":["Communication Limits","Cooperative Game","Real-Time"],"bggId":184491,"bggUrl":"https://boardgamegeek.com/boardgame/184491","expansions":[{"bggId":199045,"name":"Spaceteam: NSFS Expansion"},{"bggId":243810,"name":"Spaceteam: Triangulum Expansion"}],"avgRating":6.1,"yearPublished":2016,"designers":["Mathew Sisson"],"ownedExpansions":[],"notes":""},{"id":"superfight","name":"Superfight","desc":"Debate absurd hypothetical fights between characters with ridiculous powers and weaknesses. Is a T-Rex with a jetpack stronger than Abraham Lincoln with laser eyes? The arguments ARE the game — and they never disappoint. Best with creative, argumentative friends.","players":[3,10],"time":30,"weight":1.1,"cat":"Party","mechanics":["Hand Management","Voting"],"bggId":139443,"bggUrl":"https://boardgamegeek.com/boardgame/139443","expansions":[{"bggId":164783,"name":"Superfight: The Blue Deck"},{"bggId":164784,"name":"Superfight: The Purple Deck"},{"bggId":170451,"name":"Superfight: The Orange Deck"},{"bggId":170452,"name":"Superfight: The Green Deck"},{"bggId":173803,"name":"Superfight: The Red Deck"},{"bggId":193274,"name":"Superfight: The Yellow Deck"},{"bggId":203645,"name":"Superfight: The Anime Deck"},{"bggId":203646,"name":"Superfight: The Horror Deck"},{"bggId":203647,"name":"Superfight: The History Deck"},{"bggId":180997,"name":"Superfight: The Loot Crate Deck"},{"bggId":211256,"name":"Superfight: The Challenge Deck"}],"avgRating":5.7,"yearPublished":2013,"designers":["Jack Shortridge Dire"],"ownedExpansions":[],"notes":""},{"id":"buzzed","name":"Buzzed","desc":"A drinking party game with trivia, challenges, and group votes. Simple rules, big laughs, and best enjoyed with friends who don't take themselves too seriously. Each card poses a scenario and the group drinks accordingly.","players":[3,20],"time":20,"weight":1,"cat":"Party","mechanics":["Trivia","Voting"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Buzzed","expansions":[],"avgRating":0,"yearPublished":null,"designers":[],"ownedExpansions":[],"notes":""},{"id":"heroes-tales-of-the-tome","name":"Heroes: Tales of the Tome","desc":"A tactical card game where heroes with unique abilities face off in strategic battles. Build your team, plan your approach, and outmaneuver opponents through clever card play and positioning. Combines hand management with tactical combat decisions.","players":[2,4],"time":45,"weight":2,"cat":"Card Game","mechanics":["Hand Management","Variable Player Powers"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Heroes+Tales+of+the+Tome","expansions":[],"avgRating":0,"yearPublished":null,"designers":[],"ownedExpansions":[],"notes":""},{"id":"sentinels-of-the-multiverse","name":"Sentinels of the Multiverse","desc":"A cooperative superhero card game where each hero has their own unique fixed deck representing their powers. Team up against villains and their environments in comic-book-style battles full of dramatic reversals and heroic combos. The sheer number of hero/villain/environment combinations makes it immensely replayable.","players":[1,5],"time":45,"weight":2.5,"cat":"Cooperative","mechanics":["Cooperative Game","Hand Management","Variable Player Powers"],"bggId":102652,"bggUrl":"https://boardgamegeek.com/boardgame/102652","expansions":[{"bggId":125300,"name":"Sentinels of the Multiverse: Rook City"},{"bggId":134398,"name":"Sentinels of the Multiverse: Infernal Relics"},{"bggId":146199,"name":"Sentinels of the Multiverse: Shattered Timelines"},{"bggId":165573,"name":"Sentinels of the Multiverse: Vengeance"},{"bggId":170649,"name":"Sentinels of the Multiverse: Wrath of the Cosmos"},{"bggId":183948,"name":"Sentinels of the Multiverse: Villains of the Multiverse"},{"bggId":221939,"name":"Sentinels of the Multiverse: OblivAeon"},{"bggId":134396,"name":"Sentinels of the Multiverse: Unity Hero Character"},{"bggId":146193,"name":"Sentinels of the Multiverse: Ambuscade Villain Character"},{"bggId":146196,"name":"Sentinels of the Multiverse: Miss Information Villain Character"},{"bggId":170651,"name":"Sentinels of the Multiverse: The Scholar Hero Character"},{"bggId":170652,"name":"Sentinels of the Multiverse: Guise Hero Character"},{"bggId":170653,"name":"Sentinels of the Multiverse: Stuntman Hero Character"},{"bggId":173415,"name":"Sentinels of the Multiverse: Void Guard"}],"avgRating":7.3,"yearPublished":2011,"designers":["Christopher Badell","Paul Bender","Adam Rebottaro"],"ownedExpansions":[],"notes":""},{"id":"gloomhaven","name":"Gloomhaven","desc":"The definitive dungeon-crawling campaign game. Over 95 scenarios of deep tactical combat with persistent character development, branching story paths, and a retirement system that keeps the experience fresh across dozens of sessions. A massive, genre-defining box of content.","players":[1,4],"time":120,"weight":3.9,"cat":"Cooperative","mechanics":["Campaign / Battle Card Driven","Cooperative Game","Grid Movement","Hand Management","Modular Board"],"bggId":174430,"bggUrl":"https://boardgamegeek.com/boardgame/174430","expansions":[{"bggId":250337,"name":"Gloomhaven: Forgotten Circles"},{"bggId":226868,"name":"Gloomhaven: Solo Scenarios"},{"bggId":371834,"name":"Gloomhaven: Envelope X Reward"}],"avgRating":8.6,"yearPublished":2017,"designers":["Isaac Childres"],"ownedExpansions":[],"notes":""},{"id":"privacy","name":"Privacy","desc":"An anonymous voting game that reveals surprising truths about the group. Personal questions with hidden answers lead to hilarious discussions as you try to guess how many people answered yes. The less you know your friends, the more you learn.","players":[5,12],"time":45,"weight":1.1,"cat":"Party","mechanics":["Betting and Bluffing","Voting"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Privacy+board+game","expansions":[],"avgRating":0,"yearPublished":2003,"designers":["Reinhard Staupe"],"ownedExpansions":[],"notes":""}]</script>
+<script type="application/json" id="games-data">[{"id":"t-i-m-e-stories","name":"T.I.M.E Stories","desc":"A cooperative narrative adventure where agents travel through time to prevent temporal faults. Each scenario is a unique story with puzzles, using a clever decksploring mechanic where rooms are revealed as cards across a panoramic display. The innovative time-loop structure means failed runs provide knowledge for future attempts.","players":[2,4],"time":90,"weight":2.4,"cat":"Cooperative","mechanics":["Cooperative Game","Dice Rolling","Hand Management","Storytelling"],"bggId":146508,"bggUrl":"https://boardgamegeek.com/boardgame/146508","imageUrl":null,"expansions":[{"bggId":193258,"name":"T.I.M.E Stories: The Marcy Case"},{"bggId":197427,"name":"T.I.M.E Stories: A Prophecy of Dragons"},{"bggId":204992,"name":"T.I.M.E Stories: Under the Mask"},{"bggId":210625,"name":"T.I.M.E Stories: Expedition: Endurance"},{"bggId":228072,"name":"T.I.M.E Stories: Lumen Fidei"},{"bggId":243074,"name":"T.I.M.E Stories: Estrella Drive"},{"bggId":265030,"name":"T.I.M.E Stories: Madame"},{"bggId":265684,"name":"T.I.M.E Stories: Santo Tomas de Aquino"},{"bggId":300793,"name":"T.I.M.E Stories: Brotherhood of the Coast"}],"avgRating":7.1,"yearPublished":2015,"designers":["Peggy Chassenet","Manuel Rozoy"],"ownedExpansions":[],"notes":""},{"id":"pandemic","name":"Pandemic","desc":"The classic cooperative game where your team races to cure four deadly diseases spreading across the globe. Every turn is a tense puzzle of containment, resource sharing, and coordination as outbreaks chain across cities. Simple enough for newcomers yet deep enough to challenge experienced groups.","players":[2,4],"time":45,"weight":2.4,"cat":"Cooperative","mechanics":["Action Points","Cooperative Game","Hand Management","Point-to-Point Movement","Set Collection"],"bggId":30549,"bggUrl":"https://boardgamegeek.com/boardgame/30549","imageUrl":null,"expansions":[{"bggId":40849,"name":"Pandemic: On the Brink"},{"bggId":137136,"name":"Pandemic: In the Lab"},{"bggId":169600,"name":"Pandemic: State of Emergency"}],"avgRating":7.6,"yearPublished":2008,"designers":["Matt Leacock"],"ownedExpansions":[],"notes":""},{"id":"betrayal-at-house-on-the-hill","name":"Betrayal at House on the Hill","desc":"Build a haunted mansion tile by tile as you explore its rooms, then midway through the game one player becomes the traitor. With 50 unique haunt scenarios triggered by different combinations of omens and rooms, the twist is different every time. A thematic horror experience that blends exploration with dramatic betrayal.","players":[3,6],"time":60,"weight":2.4,"cat":"Cooperative","mechanics":["Cooperative Game","Dice Rolling","Modular Board","Player Elimination","Role Playing"],"bggId":10547,"bggUrl":"https://boardgamegeek.com/boardgame/10547","imageUrl":null,"expansions":[{"bggId":218621,"name":"Betrayal at House on the Hill: Widow's Walk"},{"bggId":295682,"name":"Betrayal at House on the Hill: Upgrade Kit"}],"avgRating":7.1,"yearPublished":2004,"designers":["Rob Daviau","Bruce Glassco","Bill McQuillan"],"ownedExpansions":[],"notes":""},{"id":"hegemony-lead-your-class-to-victory","name":"Hegemony: Lead Your Class to Victory","desc":"An asymmetric political-economic simulation where each player controls a different social class — the working class, middle class, capitalist class, or the state. Navigate legislation, labor markets, and taxation in a deeply thematic game that models real economic tensions. Crunchy, confrontational, and surprisingly educational.","players":[2,4],"time":150,"weight":4.1,"cat":"Engine Building","mechanics":["Asymmetric Powers","Hand Management","Negotiation","Variable Player Powers","Worker Placement"],"bggId":321608,"bggUrl":"https://boardgamegeek.com/boardgame/321608","imageUrl":null,"expansions":[{"bggId":386498,"name":"Hegemony: Historical Events Mini-Expansion"}],"avgRating":8.1,"yearPublished":2023,"designers":["Vangelis Bagiartakis"],"ownedExpansions":[],"notes":""},{"id":"twilight-imperium-fourth-edition","name":"Twilight Imperium: Fourth Edition","desc":"The granddaddy of epic space opera board games. Build a galactic empire, wage wars, broker alliances, and play political games in an all-day experience that rewards every hour invested. A rite of passage for serious gamers, blending area control, negotiation, and variable faction powers into one massive experience.","players":[3,6],"time":480,"weight":4.2,"cat":"Adventure","mechanics":["Action Points","Area Majority / Influence","Dice Rolling","Modular Board","Trading"],"bggId":233078,"bggUrl":"https://boardgamegeek.com/boardgame/233078","imageUrl":null,"expansions":[{"bggId":290529,"name":"Twilight Imperium: Fourth Edition – Prophecy of Kings"},{"bggId":365498,"name":"Twilight Imperium: Fourth Edition – Codex Volume I: Ordinian"},{"bggId":365499,"name":"Twilight Imperium: Fourth Edition – Codex Volume II: Affinity"},{"bggId":365500,"name":"Twilight Imperium: Fourth Edition – Codex Volume III: Vigil"}],"avgRating":8.6,"yearPublished":2017,"designers":["Dane Beltrami","Corey Konieczka","Christian T. Petersen"],"ownedExpansions":[],"notes":""},{"id":"firefly-the-game","name":"Firefly: The Game","desc":"Fly your Firefly-class ship across the 'Verse, hire crew, take jobs, and try not to get caught by the Alliance or eaten by Reavers. A love letter to the show that captures its spirit of scrappy frontier survival with pick-up-and-deliver gameplay. Rich in theme with a large modular board.","players":[1,4],"time":120,"weight":2.8,"cat":"Adventure","mechanics":["Dice Rolling","Hand Management","Pick-Up and Deliver","Point-to-Point Movement"],"bggId":138161,"bggUrl":"https://boardgamegeek.com/boardgame/138161","imageUrl":null,"expansions":[{"bggId":156893,"name":"Firefly: The Game – Breakin' Atmo"},{"bggId":160764,"name":"Firefly: The Game – Pirates & Bounty Hunters"},{"bggId":167413,"name":"Firefly: The Game – Blue Sun"},{"bggId":180997,"name":"Firefly: The Game – Kalidasa"},{"bggId":180998,"name":"Firefly: The Game – Crime & Punishment"},{"bggId":193813,"name":"Firefly: The Game – Jetwash"},{"bggId":193814,"name":"Firefly: The Game – Esmeralda"}],"avgRating":7.3,"yearPublished":2013,"designers":["Aaron Dill","John Kovaleski","Sean Sweigart"],"ownedExpansions":[],"notes":""},{"id":"gloomhaven-jaws-of-the-lion","name":"Gloomhaven: Jaws of the Lion","desc":"A streamlined entry into the Gloomhaven universe with a brilliant tutorial that teaches as you play. All the tactical dungeon-crawling depth of its big sibling in a more approachable package with a persistent 25-scenario campaign. Features four new characters and uses a scenario book instead of map tiles.","players":[1,4],"time":60,"weight":3.6,"cat":"Cooperative","mechanics":["Campaign / Battle Card Driven","Cooperative Game","Grid Movement","Hand Management","Simultaneous Action Selection"],"bggId":291457,"bggUrl":"https://boardgamegeek.com/boardgame/291457","imageUrl":null,"expansions":[],"avgRating":8.4,"yearPublished":2020,"designers":["Isaac Childres"],"ownedExpansions":[],"notes":""},{"id":"the-lord-of-the-rings-journeys-in-middle-earth","name":"The Lord of the Rings: Journeys in Middle-Earth","desc":"An app-driven cooperative adventure game set in Tolkien's world. Explore iconic locations, battle enemies, and quest your way through campaigns that evolve based on your choices and successes. The companion app handles enemy AI, map reveals, and narrative branching.","players":[1,5],"time":90,"weight":2.8,"cat":"Cooperative","mechanics":["App-Driven","Campaign / Battle Card Driven","Cooperative Game","Deck Construction","Modular Board"],"bggId":269385,"bggUrl":"https://boardgamegeek.com/boardgame/269385","imageUrl":null,"expansions":[{"bggId":295498,"name":"The Lord of the Rings: Journeys in Middle-Earth – Villains of Eriador Figure Pack"},{"bggId":295499,"name":"The Lord of the Rings: Journeys in Middle-Earth – Dwellers of Darkness Figure Pack"},{"bggId":300825,"name":"The Lord of the Rings: Journeys in Middle-Earth – Shadowed Paths"},{"bggId":334065,"name":"The Lord of the Rings: Journeys in Middle-Earth – Spreading War"},{"bggId":300826,"name":"The Lord of the Rings: Journeys in Middle-Earth – Scourges of the Wastes Figure Pack"}],"avgRating":7.7,"yearPublished":2019,"designers":["Nathan I. Hajek","Grace Holdinghaus"],"ownedExpansions":[],"notes":""},{"id":"the-quacks-of-quedlinburg","name":"The Quacks of Quedlinburg","desc":"Push-your-luck bag building at its finest. Draw ingredient chips to brew potions — the further you push, the bigger the payoff, but add one too many cherry bombs and your pot explodes. A delightful mix of tension and strategy with a catch-up mechanism that keeps everyone in the race.","players":[2,4],"time":45,"weight":1.9,"cat":"Strategy","mechanics":["Bag Building","Catch the Leader","Deck Construction","Press Your Luck"],"bggId":244521,"bggUrl":"https://boardgamegeek.com/boardgame/244521","imageUrl":null,"expansions":[{"bggId":269196,"name":"The Quacks of Quedlinburg: The Herb Witches"},{"bggId":330506,"name":"The Quacks of Quedlinburg: The Alchemists"},{"bggId":371251,"name":"The Quacks of Quedlinburg: Mega Box – Wolfgang's Exchange Office"}],"avgRating":7.9,"yearPublished":2018,"designers":["Wolfgang Warsch"],"ownedExpansions":[],"notes":""},{"id":"catan","name":"Catan","desc":"The gateway game that launched modern board gaming into the mainstream. Trade resources, build settlements and cities, and compete for dominance on a modular hex island. Simple to teach and endlessly replayable thanks to the variable board setup and player-driven trading economy.","players":[3,4],"time":90,"weight":2.3,"cat":"Engine Building","mechanics":["Dice Rolling","Hand Management","Modular Board","Network and Route Building","Trading"],"bggId":13,"bggUrl":"https://boardgamegeek.com/boardgame/13","imageUrl":null,"expansions":[{"bggId":926,"name":"Catan: 5-6 Player Extension"},{"bggId":325,"name":"Catan: Seafarers"},{"bggId":926,"name":"Catan: Seafarers – 5-6 Player Extension"},{"bggId":926,"name":"Catan: Cities & Knights"},{"bggId":926,"name":"Catan: Cities & Knights – 5-6 Player Extension"},{"bggId":27760,"name":"Catan: Traders & Barbarians"},{"bggId":135378,"name":"Catan: Explorers & Pirates"},{"bggId":206841,"name":"Catan: Crop Trust"}],"avgRating":7.1,"yearPublished":1995,"designers":["Klaus Teuber"],"ownedExpansions":[],"notes":""},{"id":"unrivaled","name":"Unrivaled","desc":"A tactical two-player combat game where iconic characters face off with unique decks and abilities. Fast, asymmetric, and endlessly replayable as different matchups create entirely different dynamics. Each character plays completely differently.","players":[2,2],"time":30,"weight":2,"cat":"Card Game","mechanics":["Action Points","Hand Management","Variable Player Powers"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Unrivaled","imageUrl":null,"expansions":[],"avgRating":0,"yearPublished":null,"designers":[],"ownedExpansions":[],"notes":""},{"id":"the-red-dragon-inn","name":"The Red Dragon Inn","desc":"Your D&D adventure is over — now it's time to drink at the tavern. A hilarious party game of gambling, drinking, and trying to be the last adventurer standing before you pass out or run out of gold. Each character has a unique deck reflecting their personality.","players":[2,4],"time":45,"weight":1.5,"cat":"Party","mechanics":["Betting and Bluffing","Hand Management","Player Elimination","Take That"],"bggId":24310,"bggUrl":"https://boardgamegeek.com/boardgame/24310","imageUrl":null,"expansions":[{"bggId":54369,"name":"The Red Dragon Inn 2"},{"bggId":103886,"name":"The Red Dragon Inn 3"},{"bggId":128386,"name":"The Red Dragon Inn 4"},{"bggId":170143,"name":"The Red Dragon Inn 5: The Character Trove"},{"bggId":221441,"name":"The Red Dragon Inn 6: Villains"},{"bggId":265459,"name":"The Red Dragon Inn 7: The Tavern Crew"},{"bggId":316413,"name":"The Red Dragon Inn 8: Pub Crawl"},{"bggId":108087,"name":"The Red Dragon Inn: Allies – Pooky"},{"bggId":136192,"name":"The Red Dragon Inn: Allies – Witchdoctor Natyli"},{"bggId":148141,"name":"The Red Dragon Inn: Allies – Erin the Ever-Changing"},{"bggId":164224,"name":"The Red Dragon Inn: Allies – Cormac the Mighty"},{"bggId":185789,"name":"The Red Dragon Inn: Allies – Brother Bastian"},{"bggId":185790,"name":"The Red Dragon Inn: Allies – Halden the Unhinged"},{"bggId":199045,"name":"The Red Dragon Inn: Allies – Ohava vs. Murgath"},{"bggId":221445,"name":"The Red Dragon Inn: Allies – Spyke and Flower"},{"bggId":243381,"name":"The Red Dragon Inn: Allies – Adonis vs. the Lich King"}],"avgRating":6.6,"yearPublished":2007,"designers":["Geoff Bottone","Colleen Skadl","Jeff Yaus"],"ownedExpansions":[],"notes":""},{"id":"boss-monster-the-dungeon-building-card-game","name":"Boss Monster: The Dungeon Building Card Game","desc":"Build a side-scrolling dungeon to lure and defeat heroes, retro pixel-art style. Each room you add is a trap, and you need to kill heroes before they reach your boss at the end. Light strategy with charming 8-bit aesthetics and take-that interactions.","players":[2,4],"time":20,"weight":1.7,"cat":"Card Game","mechanics":["Card Drafting","Hand Management","Set Collection","Take That"],"bggId":131835,"bggUrl":"https://boardgamegeek.com/boardgame/131835","imageUrl":null,"expansions":[{"bggId":164851,"name":"Boss Monster: Tools of Hero-Kind"},{"bggId":170395,"name":"Boss Monster 2: The Next Level"},{"bggId":193891,"name":"Boss Monster: Crash Landing"},{"bggId":221383,"name":"Boss Monster: Rise of the Minibosses"},{"bggId":254562,"name":"Boss Monster: Vault of Villains"},{"bggId":309461,"name":"Boss Monster: The Playmat"}],"avgRating":5.9,"yearPublished":2013,"designers":["Johnny O'Neal","Chris O'Neal"],"ownedExpansions":[],"notes":""},{"id":"miskatonic-university-the-restricted-collection","name":"Miskatonic University: The Restricted Collection","desc":"A Lovecraftian card game set in the infamous university. Manage your studies and sanity while uncovering eldritch horrors lurking in the library stacks. Balance acquiring forbidden knowledge against the creeping madness it brings.","players":[1,4],"time":45,"weight":1.8,"cat":"Card Game","mechanics":["Hand Management","Press Your Luck","Set Collection"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Miskatonic+University","imageUrl":null,"expansions":[],"avgRating":0,"yearPublished":null,"designers":[],"ownedExpansions":[],"notes":""},{"id":"forbidden-island","name":"Forbidden Island","desc":"A cooperative race to collect four sacred treasures from a sinking island before it disappears beneath the waves. Elegant, quick to teach, and a perfect introduction to cooperative board games. Designed by Matt Leacock as a family-friendly companion to Pandemic.","players":[2,4],"time":30,"weight":1.7,"cat":"Cooperative","mechanics":["Action Points","Cooperative Game","Grid Movement","Hand Management","Modular Board"],"bggId":65244,"bggUrl":"https://boardgamegeek.com/boardgame/65244","imageUrl":null,"expansions":[],"avgRating":6.8,"yearPublished":2010,"designers":["Matt Leacock"],"ownedExpansions":[],"notes":""},{"id":"sherlock-holmes-consulting-detective-the-thames-murders-other-cases","name":"Sherlock Holmes Consulting Detective: The Thames Murders & Other Cases","desc":"Solve Victorian-era cases by reading newspaper clippings, interviewing witnesses at their addresses, and following leads across a detailed map of London. A purely deductive experience with no dice and no luck — just your wits pitted against the great detective himself.","players":[1,8],"time":90,"weight":2.7,"cat":"Cooperative","mechanics":["Cooperative Game","Storytelling"],"bggId":2511,"bggUrl":"https://boardgamegeek.com/boardgame/2511","imageUrl":null,"expansions":[{"bggId":204305,"name":"Sherlock Holmes Consulting Detective: Jack the Ripper & West End Adventures"},{"bggId":252112,"name":"Sherlock Holmes Consulting Detective: Carlton House & Queen's Park"},{"bggId":323246,"name":"Sherlock Holmes Consulting Detective: The Baker Street Irregulars"}],"avgRating":7.7,"yearPublished":1981,"designers":["Raymond Edwards","Suzanne Goldberg","Gary Grady"],"ownedExpansions":[],"notes":""},{"id":"choose-your-own-adventure-house-of-danger","name":"Choose Your Own Adventure: House of Danger","desc":"A Choose Your Own Adventure game brought to the tabletop. Navigate absurd twists and impossible scenarios in a campy, fun romp where every bad decision leads to a more entertaining story. Played over five chapters with psychic scale and danger meter mechanics.","players":[1,99],"time":60,"weight":1.3,"cat":"Cooperative","mechanics":["Cooperative Game","Storytelling","Variable Player Powers"],"bggId":249803,"bggUrl":"https://boardgamegeek.com/boardgame/249803","imageUrl":null,"expansions":[],"avgRating":5.4,"yearPublished":2018,"designers":["Prospero Hall"],"ownedExpansions":[],"notes":""},{"id":"mage-wars-arena","name":"Mage Wars Arena","desc":"Two mages face off in an arena, summoning creatures and casting spells from fully customizable spellbooks. No random card draws — you choose exactly which spell to prepare each round from your entire book. Deep, strategic, and intensely satisfying for dedicated duelists.","players":[2,2],"time":90,"weight":4,"cat":"Adventure","mechanics":["Action Points","Dice Rolling","Grid Movement","Simultaneous Action Selection","Variable Player Powers"],"bggId":101721,"bggUrl":"https://boardgamegeek.com/boardgame/101721","imageUrl":null,"expansions":[{"bggId":148108,"name":"Mage Wars Arena: Forcemaster vs. Warlord Expansion Set"},{"bggId":164242,"name":"Mage Wars Arena: Druid vs. Necromancer Expansion Set"},{"bggId":148107,"name":"Mage Wars Arena: Conquest of Kumanjaro"},{"bggId":172503,"name":"Mage Wars Arena: Paladin vs. Siren Expansion Set"},{"bggId":172504,"name":"Mage Wars Arena: Battlegrounds – Domination"},{"bggId":195149,"name":"Mage Wars Arena: Lost Grimoire Volume 1"},{"bggId":195150,"name":"Mage Wars Arena: Lost Grimoire Volume 2"}],"avgRating":7.7,"yearPublished":2012,"designers":["Bryan Pope"],"ownedExpansions":[],"notes":""},{"id":"fire-of-eidolon","name":"Fire of Eidolon","desc":"A cooperative dungeon crawl where heroes work together to restore a sacred flame before darkness consumes the world. Navigate rooms, fight monsters, and coordinate your team's unique abilities. Features real-time and turn-based modes for different experiences.","players":[1,6],"time":60,"weight":2.3,"cat":"Cooperative","mechanics":["Cooperative Game","Dice Rolling","Modular Board","Variable Player Powers"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Fire+of+Eidolon","imageUrl":null,"expansions":[],"avgRating":0,"yearPublished":2020,"designers":[],"ownedExpansions":[],"notes":""},{"id":"the-colonists","name":"The Colonists","desc":"A massive civilization-building euro game spanning four distinct eras of development. Build your colony from a tiny settlement into a thriving empire through careful resource management, strategic building placement, and long-term planning. Games can stretch for hours across all eras or be shortened by playing select ones.","players":[1,4],"time":180,"weight":4.2,"cat":"Engine Building","mechanics":["Modular Board","Network and Route Building","Resource Management","Worker Placement"],"bggId":192836,"bggUrl":"https://boardgamegeek.com/boardgame/192836","imageUrl":null,"expansions":[],"avgRating":7.5,"yearPublished":2016,"designers":["Tim Puls"],"ownedExpansions":[],"notes":""},{"id":"wyrmspan","name":"Wyrmspan","desc":"The spiritual successor to Wingspan, but with dragons. Build a dragon sanctuary across three different caverns, each offering unique abilities and combos. Gorgeous art and satisfying engine-building gameplay with a mythical twist on a familiar framework.","players":[1,5],"time":75,"weight":2.7,"cat":"Card Game","mechanics":["Card Drafting","Contracts","End Game Bonuses","Engine Building","Hand Management"],"bggId":410201,"bggUrl":"https://boardgamegeek.com/boardgame/410201","imageUrl":null,"expansions":[],"avgRating":7.7,"yearPublished":2024,"designers":["Connie Vogelmann"],"ownedExpansions":[],"notes":""},{"id":"battlestar-galactica-the-board-game","name":"Battlestar Galactica: The Board Game","desc":"Trust no one. A tense social deduction game where hidden Cylon infiltrators sabotage humanity's desperate journey to Earth. Skill checks, crises, and accusations build to dramatic reveals. Widely considered the best hidden traitor game ever made, dripping with theme from the TV series.","players":[3,6],"time":180,"weight":3.3,"cat":"Cooperative","mechanics":["Cooperative Game","Dice Rolling","Hand Management","Hidden Roles","Variable Player Powers"],"bggId":37111,"bggUrl":"https://boardgamegeek.com/boardgame/37111","imageUrl":null,"expansions":[{"bggId":85905,"name":"Battlestar Galactica: The Board Game – Pegasus Expansion"},{"bggId":110337,"name":"Battlestar Galactica: The Board Game – Exodus Expansion"},{"bggId":141648,"name":"Battlestar Galactica: The Board Game – Daybreak Expansion"}],"avgRating":7.5,"yearPublished":2008,"designers":["Corey Konieczka"],"ownedExpansions":[],"notes":""},{"id":"dominion","name":"Dominion","desc":"The game that invented the deck-building genre. Buy cards from a shared market to build an engine of actions, treasures, and victory points. With hundreds of possible kingdom setups, no two games play the same. Elegant mechanics that have inspired an entire category of games.","players":[2,4],"time":30,"weight":2.4,"cat":"Card Game","mechanics":["Deck Construction","Hand Management"],"bggId":36218,"bggUrl":"https://boardgamegeek.com/boardgame/36218","imageUrl":null,"expansions":[{"bggId":40834,"name":"Dominion: Intrigue"},{"bggId":51811,"name":"Dominion: Seaside"},{"bggId":66098,"name":"Dominion: Alchemy"},{"bggId":66690,"name":"Dominion: Prosperity"},{"bggId":90850,"name":"Dominion: Cornucopia"},{"bggId":104557,"name":"Dominion: Hinterlands"},{"bggId":125403,"name":"Dominion: Dark Ages"},{"bggId":137166,"name":"Dominion: Guilds"},{"bggId":171915,"name":"Dominion: Adventures"},{"bggId":209418,"name":"Dominion: Empires"},{"bggId":232452,"name":"Dominion: Nocturne"},{"bggId":257673,"name":"Dominion: Renaissance"},{"bggId":300244,"name":"Dominion: Menagerie"},{"bggId":344048,"name":"Dominion: Allies"},{"bggId":356033,"name":"Dominion: Plunder"},{"bggId":397598,"name":"Dominion: Rising Sun"}],"avgRating":7.6,"yearPublished":2008,"designers":["Donald X. Vaccarino"],"ownedExpansions":[],"notes":""},{"id":"eldritch-horror","name":"Eldritch Horror","desc":"Travel the globe investigating mysteries, closing interdimensional gates, and fighting cosmic horrors in this sprawling Lovecraftian epic. Each Ancient One brings a unique doomsday to prevent, with encounters that tell vivid pulp-adventure stories. A streamlined successor to Arkham Horror with massive replayability.","players":[1,8],"time":180,"weight":3.3,"cat":"Cooperative","mechanics":["Cooperative Game","Dice Rolling","Point-to-Point Movement","Variable Player Powers"],"bggId":146021,"bggUrl":"https://boardgamegeek.com/boardgame/146021","imageUrl":null,"expansions":[{"bggId":154842,"name":"Eldritch Horror: Forsaken Lore"},{"bggId":164167,"name":"Eldritch Horror: Mountains of Madness"},{"bggId":178174,"name":"Eldritch Horror: Strange Remnants"},{"bggId":181817,"name":"Eldritch Horror: Under the Pyramids"},{"bggId":199703,"name":"Eldritch Horror: Signs of Carcosa"},{"bggId":211988,"name":"Eldritch Horror: The Dreamlands"},{"bggId":234671,"name":"Eldritch Horror: Cities in Ruin"},{"bggId":249552,"name":"Eldritch Horror: Masks of Nyarlathotep"}],"avgRating":7.9,"yearPublished":2013,"designers":["Corey Konieczka","Nikki Valens"],"ownedExpansions":[],"notes":""},{"id":"wingspan","name":"Wingspan","desc":"Attract birds to your wildlife preserves in this gorgeous engine-building game. Each bird you play triggers a cascade of abilities across your three habitats. Beautifully illustrated with real ornithological facts, satisfying combos, and a peaceful competitive experience.","players":[1,5],"time":55,"weight":2.4,"cat":"Card Game","mechanics":["Card Drafting","Dice Rolling","End Game Bonuses","Engine Building","Hand Management"],"bggId":266192,"bggUrl":"https://boardgamegeek.com/boardgame/266192","imageUrl":null,"expansions":[{"bggId":290837,"name":"Wingspan: European Expansion"},{"bggId":300580,"name":"Wingspan: Oceania Expansion"},{"bggId":353218,"name":"Wingspan: Asia"},{"bggId":393498,"name":"Wingspan: Nesting Box"}],"avgRating":8.1,"yearPublished":2019,"designers":["Elizabeth Hargrave"],"ownedExpansions":[],"notes":""},{"id":"ark-nova","name":"Ark Nova","desc":"Design and build a modern zoo, balancing conservation efforts with visitor appeal. Play cards from a rotating action row to build enclosures, sponsor projects, and house animals from around the world. A meaty strategy game with deeply satisfying combos and long-term planning.","players":[1,4],"time":120,"weight":3.7,"cat":"Engine Building","mechanics":["Card Drafting","End Game Bonuses","Hand Management","Income","Open Drafting"],"bggId":342942,"bggUrl":"https://boardgamegeek.com/boardgame/342942","imageUrl":null,"expansions":[{"bggId":368966,"name":"Ark Nova: Marine Worlds"},{"bggId":379562,"name":"Ark Nova: Zoo Map Pack 1"}],"avgRating":8.5,"yearPublished":2021,"designers":["Mathias Wigge"],"ownedExpansions":[],"notes":""},{"id":"mysterium","name":"Mysterium","desc":"One player is a ghost sending cryptic dream-visions to psychic investigators trying to solve their murder. The ghost can only communicate through beautifully surreal illustrated cards. Think Dixit meets Clue — a cooperative deduction game with stunning artwork and tense reveals.","players":[2,7],"time":42,"weight":1.9,"cat":"Cooperative","mechanics":["Communication Limits","Cooperative Game","Hand Management"],"bggId":181304,"bggUrl":"https://boardgamegeek.com/boardgame/181304","imageUrl":null,"expansions":[{"bggId":199693,"name":"Mysterium: Hidden Signs"},{"bggId":226077,"name":"Mysterium: Secrets & Lies"}],"avgRating":7.2,"yearPublished":2015,"designers":["Oleksandr Nevskiy","Oleg Sidorenko"],"ownedExpansions":[],"notes":""},{"id":"hues-and-cues","name":"Hues and Cues","desc":"Give one or two-word clues to get others to guess your specific color on a board of 480 hues. Simple concept, surprisingly addictive, and reveals just how differently people perceive color and language. A wonderful icebreaker for groups of any size.","players":[3,10],"time":30,"weight":1,"cat":"Party","mechanics":["Communication Limits","Voting"],"bggId":300778,"bggUrl":"https://boardgamegeek.com/boardgame/300778","imageUrl":null,"expansions":[],"avgRating":7.1,"yearPublished":2020,"designers":["Scott Brady"],"ownedExpansions":[],"notes":""},{"id":"the-gamemakers","name":"The Gamemakers","desc":"A meta board game about designing and publishing board games. Manage resources and creativity while navigating the competitive tabletop industry. A fun, thematic experience for anyone who loves the hobby.","players":[2,4],"time":50,"weight":2.5,"cat":"Engine Building","mechanics":["Resource Management","Worker Placement"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=The+Gamemakers","imageUrl":null,"expansions":[],"avgRating":0,"yearPublished":null,"designers":[],"ownedExpansions":[],"notes":""},{"id":"here-to-slay","name":"Here to Slay","desc":"Assemble a party of heroes with unique class abilities and compete to slay monsters before your opponents. Light, colorful, and competitive with beautiful card art. Combines strategic team-building with take-that card play for accessible fun.","players":[2,6],"time":40,"weight":1.6,"cat":"Card Game","mechanics":["Dice Rolling","Hand Management","Set Collection","Take That"],"bggId":299766,"bggUrl":"https://boardgamegeek.com/boardgame/299766","imageUrl":null,"expansions":[{"bggId":332084,"name":"Here to Slay: Warriors & Druids Expansion Pack"},{"bggId":332085,"name":"Here to Slay: Berserkers & Necromancers Expansion Pack"},{"bggId":374428,"name":"Here to Slay: The Shadowbane Expansion"}],"avgRating":6.8,"yearPublished":2020,"designers":["Ramy Badie"],"ownedExpansions":[],"notes":""},{"id":"canvas","name":"Canvas","desc":"Layer transparent cards to create paintings, then score based on artistic criteria like composition, texture, and tone. A uniquely beautiful game that produces actual art you want to show off. The layering mechanic is tactile and unlike anything else in board gaming.","players":[1,5],"time":30,"weight":1.7,"cat":"Card Game","mechanics":["Card Drafting","Layering","Set Collection"],"bggId":290236,"bggUrl":"https://boardgamegeek.com/boardgame/290236","imageUrl":null,"expansions":[{"bggId":345621,"name":"Canvas: Reflections"},{"bggId":384621,"name":"Canvas: Finishing Touches"}],"avgRating":7,"yearPublished":2021,"designers":["Jeff Chin","Andrew Nerger"],"ownedExpansions":[],"notes":""},{"id":"spaceteam","name":"Spaceteam","desc":"Frantic real-time cooperative card game where everyone shouts instructions at each other simultaneously while trying to fix a malfunctioning spaceship. Five minutes of pure chaos, laughter, and desperately passed cards. Based on the mobile app of the same name.","players":[3,6],"time":5,"weight":1.1,"cat":"Cooperative","mechanics":["Communication Limits","Cooperative Game","Real-Time"],"bggId":184491,"bggUrl":"https://boardgamegeek.com/boardgame/184491","imageUrl":null,"expansions":[{"bggId":199045,"name":"Spaceteam: NSFS Expansion"},{"bggId":243810,"name":"Spaceteam: Triangulum Expansion"}],"avgRating":6.1,"yearPublished":2016,"designers":["Mathew Sisson"],"ownedExpansions":[],"notes":""},{"id":"superfight","name":"Superfight","desc":"Debate absurd hypothetical fights between characters with ridiculous powers and weaknesses. Is a T-Rex with a jetpack stronger than Abraham Lincoln with laser eyes? The arguments ARE the game — and they never disappoint. Best with creative, argumentative friends.","players":[3,10],"time":30,"weight":1.1,"cat":"Party","mechanics":["Hand Management","Voting"],"bggId":139443,"bggUrl":"https://boardgamegeek.com/boardgame/139443","imageUrl":null,"expansions":[{"bggId":164783,"name":"Superfight: The Blue Deck"},{"bggId":164784,"name":"Superfight: The Purple Deck"},{"bggId":170451,"name":"Superfight: The Orange Deck"},{"bggId":170452,"name":"Superfight: The Green Deck"},{"bggId":173803,"name":"Superfight: The Red Deck"},{"bggId":193274,"name":"Superfight: The Yellow Deck"},{"bggId":203645,"name":"Superfight: The Anime Deck"},{"bggId":203646,"name":"Superfight: The Horror Deck"},{"bggId":203647,"name":"Superfight: The History Deck"},{"bggId":180997,"name":"Superfight: The Loot Crate Deck"},{"bggId":211256,"name":"Superfight: The Challenge Deck"}],"avgRating":5.7,"yearPublished":2013,"designers":["Jack Shortridge Dire"],"ownedExpansions":[],"notes":""},{"id":"buzzed","name":"Buzzed","desc":"A drinking party game with trivia, challenges, and group votes. Simple rules, big laughs, and best enjoyed with friends who don't take themselves too seriously. Each card poses a scenario and the group drinks accordingly.","players":[3,20],"time":20,"weight":1,"cat":"Party","mechanics":["Trivia","Voting"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Buzzed","imageUrl":null,"expansions":[],"avgRating":0,"yearPublished":null,"designers":[],"ownedExpansions":[],"notes":""},{"id":"heroes-tales-of-the-tome","name":"Heroes: Tales of the Tome","desc":"A tactical card game where heroes with unique abilities face off in strategic battles. Build your team, plan your approach, and outmaneuver opponents through clever card play and positioning. Combines hand management with tactical combat decisions.","players":[2,4],"time":45,"weight":2,"cat":"Card Game","mechanics":["Hand Management","Variable Player Powers"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Heroes+Tales+of+the+Tome","imageUrl":null,"expansions":[],"avgRating":0,"yearPublished":null,"designers":[],"ownedExpansions":[],"notes":""},{"id":"sentinels-of-the-multiverse","name":"Sentinels of the Multiverse","desc":"A cooperative superhero card game where each hero has their own unique fixed deck representing their powers. Team up against villains and their environments in comic-book-style battles full of dramatic reversals and heroic combos. The sheer number of hero/villain/environment combinations makes it immensely replayable.","players":[1,5],"time":45,"weight":2.5,"cat":"Cooperative","mechanics":["Cooperative Game","Hand Management","Variable Player Powers"],"bggId":102652,"bggUrl":"https://boardgamegeek.com/boardgame/102652","imageUrl":null,"expansions":[{"bggId":125300,"name":"Sentinels of the Multiverse: Rook City"},{"bggId":134398,"name":"Sentinels of the Multiverse: Infernal Relics"},{"bggId":146199,"name":"Sentinels of the Multiverse: Shattered Timelines"},{"bggId":165573,"name":"Sentinels of the Multiverse: Vengeance"},{"bggId":170649,"name":"Sentinels of the Multiverse: Wrath of the Cosmos"},{"bggId":183948,"name":"Sentinels of the Multiverse: Villains of the Multiverse"},{"bggId":221939,"name":"Sentinels of the Multiverse: OblivAeon"},{"bggId":134396,"name":"Sentinels of the Multiverse: Unity Hero Character"},{"bggId":146193,"name":"Sentinels of the Multiverse: Ambuscade Villain Character"},{"bggId":146196,"name":"Sentinels of the Multiverse: Miss Information Villain Character"},{"bggId":170651,"name":"Sentinels of the Multiverse: The Scholar Hero Character"},{"bggId":170652,"name":"Sentinels of the Multiverse: Guise Hero Character"},{"bggId":170653,"name":"Sentinels of the Multiverse: Stuntman Hero Character"},{"bggId":173415,"name":"Sentinels of the Multiverse: Void Guard"}],"avgRating":7.3,"yearPublished":2011,"designers":["Christopher Badell","Paul Bender","Adam Rebottaro"],"ownedExpansions":[],"notes":""},{"id":"gloomhaven","name":"Gloomhaven","desc":"The definitive dungeon-crawling campaign game. Over 95 scenarios of deep tactical combat with persistent character development, branching story paths, and a retirement system that keeps the experience fresh across dozens of sessions. A massive, genre-defining box of content.","players":[1,4],"time":120,"weight":3.9,"cat":"Cooperative","mechanics":["Campaign / Battle Card Driven","Cooperative Game","Grid Movement","Hand Management","Modular Board"],"bggId":174430,"bggUrl":"https://boardgamegeek.com/boardgame/174430","imageUrl":null,"expansions":[{"bggId":250337,"name":"Gloomhaven: Forgotten Circles"},{"bggId":226868,"name":"Gloomhaven: Solo Scenarios"},{"bggId":371834,"name":"Gloomhaven: Envelope X Reward"}],"avgRating":8.6,"yearPublished":2017,"designers":["Isaac Childres"],"ownedExpansions":[],"notes":""},{"id":"privacy","name":"Privacy","desc":"An anonymous voting game that reveals surprising truths about the group. Personal questions with hidden answers lead to hilarious discussions as you try to guess how many people answered yes. The less you know your friends, the more you learn.","players":[5,12],"time":45,"weight":1.1,"cat":"Party","mechanics":["Betting and Bluffing","Voting"],"bggId":null,"bggUrl":"https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=Privacy+board+game","imageUrl":null,"expansions":[],"avgRating":0,"yearPublished":2003,"designers":["Reinhard Staupe"],"ownedExpansions":[],"notes":""}]</script>
 <script type="application/json" id="meta-data">{"title":"Board Game Shelf","subtitle":"A curated collection for game nights"}</script>
 <script type="application/json" id="plays-data">[]</script>
 <script type="application/json" id="wishlist-data">[]</script>
 
 <div class="wrap">
   <header>
-    <h1 id="hdr-title">Board Game Shelf</h1>
-    <p class="sub" id="hdr-sub">A curated collection for game nights</p>
+    <div>
+      <h1><span class="h-icon">&#128218;</span> Board Game Shelf</h1>
+      <p class="sub" id="hdr-sub">A curated collection for game nights</p>
+    </div>
   </header>
   <div class="stats" id="stats-row"></div>
   <div class="finder">
     <span class="finder-l">Game night?</span>
     <select class="sel" id="f-pl"><option value="">Players...</option><option value="1">1 (Solo)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6+</option></select>
     <select class="sel" id="f-tm"><option value="">Time...</option><option value="30">Under 30 min</option><option value="60">Under 1 hour</option><option value="120">Under 2 hours</option><option value="180">Under 3 hours</option><option value="999">Any length</option></select>
-    <select class="sel" id="f-wt"><option value="">Complexity...</option><option value="1">Light</option><option value="2">Light–Medium</option><option value="3">Medium</option><option value="4">Medium–Heavy</option><option value="5">Heavy</option></select>
+    <select class="sel" id="f-wt"><option value="">Complexity...</option><option value="1">Light</option><option value="2">Light\u2013Medium</option><option value="3">Medium</option><option value="4">Medium\u2013Heavy</option><option value="5">Heavy</option></select>
     <button class="btn btn-p btn-sm" onclick="applyFinder()">Find games</button>
     <button class="btn btn-g btn-sm" onclick="clearFinder()">Clear</button>
   </div>
@@ -208,15 +238,15 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
       <input class="search" id="search" type="text" placeholder="Search games...">
       <select class="sel" id="fcat"><option value="">All categories</option></select>
       <select class="sel" id="fsort">
-        <option value="name">A – Z</option>
-        <option value="name-desc">Z – A</option>
+        <option value="name">A \u2013 Z</option>
+        <option value="name-desc">Z \u2013 A</option>
         <option value="weight-asc">Lightest first</option>
         <option value="weight-desc">Heaviest first</option>
         <option value="rating">Highest rated</option>
         <option value="plays">Most played</option>
       </select>
     </div>
-    <div class="grid" id="grid"></div>
+    <div class="shelves" id="shelves"></div>
   </div>
   <div class="tc" id="tc-log">
     <div class="ctrls"><button class="btn btn-p" id="btn-lp">+ Log a play</button></div>
@@ -253,13 +283,11 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
 <div class="toast" id="toast"></div>
 
 <script>
-/* ── data ── */
 const GAMES = JSON.parse(document.getElementById('games-data').textContent);
 const META = JSON.parse(document.getElementById('meta-data').textContent);
 const INIT_PLAYS = JSON.parse(document.getElementById('plays-data').textContent);
 const INIT_WISH = JSON.parse(document.getElementById('wishlist-data').textContent);
 
-if (META.title) document.getElementById('hdr-title').textContent = META.title;
 if (META.subtitle) document.getElementById('hdr-sub').textContent = META.subtitle;
 
 const CAT_COLORS = {
@@ -267,22 +295,37 @@ const CAT_COLORS = {
   'Card Game':'var(--cat-card)',Adventure:'var(--cat-adv)','Deck Building':'var(--cat-deck)',
   'Engine Building':'var(--cat-eng)','Social Deduction':'var(--cat-soc)','Dungeon Crawler':'var(--cat-dun)'
 };
-const CATS = Object.keys(CAT_COLORS);
+const CAT_HEX = {
+  Cooperative:'#2A6F6A',Strategy:'#5B4FA0',Party:'#C98A2E','Card Game':'#A05B4F',
+  Adventure:'#3A7CA5','Deck Building':'#5A8A3A','Engine Building':'#8A6A2A',
+  'Social Deduction':'#A04F7D','Dungeon Crawler':'#7A3A5F'
+};
+const CAT_PATTERNS = {
+  Cooperative:'M5,5 L15,15 M15,5 L5,15',
+  Strategy:'M0,10 L10,0 L20,10 L10,20Z',
+  Party:'M10,2 L12,8 L18,8 L13,12 L15,18 L10,14 L5,18 L7,12 L2,8 L8,8Z',
+  'Card Game':'M2,2 H18 V18 H2Z M6,6 H14 V14 H6Z',
+  Adventure:'M10,2 L18,18 H2Z',
+  'Deck Building':'M4,4 H16 V16 H4Z M8,0 V20 M0,8 H20',
+  'Engine Building':'M10,3 A7,7 0 1,1 10,17 A7,7 0 1,1 10,3',
+  'Social Deduction':'M10,4 Q16,4 16,10 Q16,16 10,16 Q4,16 4,10 Q4,4 10,4',
+  'Dungeon Crawler':'M10,0 L20,10 L10,20 L0,10Z M10,5 L15,10 L10,15 L5,10Z'
+};
 
-/* ── helpers ── */
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function wLabel(w){if(!w||w<=0)return'Unrated';if(w<=1.5)return'Light';if(w<=2.5)return'Light\u2013Medium';if(w<=3.5)return'Medium';if(w<=4)return'Medium\u2013Heavy';return'Heavy'}
-function wDots(w){const n=Math.round(w||0);return Array.from({length:5},(_,i)=>`<span class="wd${i<n?' f':''}"></span>`).join('')}
+function wDotsHtml(w,cls){const n=Math.round(w||0);return Array.from({length:5},(_,i)=>`<span class="${cls||'wd'}${i<n?' f':''}"></span>`).join('')}
 function fmtDate(d){if(!d)return'';const[y,m,day]=d.split('-');const ms=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return`${ms[+m-1]} ${+day}, ${y}`}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function matchPl(g,n){if(!n)return true;n=+n;const[mn,mx]=g.players;return n>=6?mx>=6:n>=mn&&n<=mx}
 function matchTm(g,max){if(!max)return true;return(g.time||60)<=+max}
 function matchWt(g,w){if(!w)return true;w=+w;const lo=[0,1,1.5,2.5,3.5,4][w],hi=[0,1.5,2.5,3.5,4,5.5][w];return g.weight>=lo&&g.weight<=hi}
 function catColor(c){return CAT_COLORS[c]||'var(--text-muted)'}
+function catHex(c){return CAT_HEX[c]||'#5A5550'}
 function bggExpUrl(e){return e.bggId?`https://boardgamegeek.com/boardgameexpansion/${e.bggId}`:null}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+function darken(hex,amt){const r=Math.max(0,parseInt(hex.slice(1,3),16)-amt);const g=Math.max(0,parseInt(hex.slice(3,5),16)-amt);const b=Math.max(0,parseInt(hex.slice(5,7),16)-amt);return`#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`}
 
-/* ── state (localStorage) ── */
 let S;
 function loadS(){
   try{S=JSON.parse(localStorage.getItem('bgs3'))||{}}catch{S={}}
@@ -291,7 +334,6 @@ function loadS(){
   if(!S.plays)S.plays=INIT_PLAYS.length?[...INIT_PLAYS]:[];
   if(!S.wish)S.wish=INIT_WISH.length?[...INIT_WISH]:[];
   if(!S.notes)S.notes={};
-  // Merge initial owned expansions from build data
   for(const g of GAMES){
     if(g.ownedExpansions&&g.ownedExpansions.length&&!S.ownedExp[g.id]){
       S.ownedExp[g.id]=g.ownedExpansions.map(e=>typeof e==='string'?e:e.name);
@@ -305,7 +347,6 @@ function playsFor(id){return S.plays.filter(p=>p.gameId===id)}
 function allExp(g){return[...(g.expansions||[]),...(S.customExp[g.id]||[]).map(n=>({name:n}))]}
 function ownedExp(id){return S.ownedExp[id]||[]}
 
-/* ── render stats ── */
 function renderStats(){
   const owned=Object.values(S.ownedExp).reduce((a,b)=>a+b.length,0);
   const played=new Set(S.plays.map(p=>p.gameId)).size;
@@ -316,7 +357,6 @@ function renderStats(){
     `<div class="st"><div class="n">${owned}</div><div class="l">Expansions</div></div>`;
 }
 
-/* ── render grid ── */
 function getFiltered(){
   const q=document.getElementById('search').value.toLowerCase();
   const cat=document.getElementById('fcat').value;
@@ -344,40 +384,76 @@ function getFiltered(){
   return list;
 }
 
-function renderGrid(){
-  const list=getFiltered();
-  const el=document.getElementById('grid');
-  if(!list.length){el.innerHTML='<div class="no-res">No games match your filters.</div>';return}
-  el.innerHTML=list.map(g=>{
-    const c=catColor(g.cat);
-    const p=playsFor(g.id);
-    const ae=allExp(g);
-    const oe=ownedExp(g.id);
-    const timeStr=g.time>=120?Math.round(g.time/60)+' hrs':g.time+' min';
-    return`<div class="card" tabindex="0" data-id="${esc(g.id)}" onclick="openDet('${esc(g.id)}')" onkeydown="if(event.key==='Enter')openDet('${esc(g.id)}')">
-<div class="card-ac" style="background:${c}"></div>
-<div class="card-b">
-<div class="card-cat" style="color:${c}">${esc(g.cat||'')}</div>
-<div class="card-nm">${esc(g.name)}</div>
-<div class="card-st"><span>${g.players[0]}${g.players[1]!==g.players[0]?'\u2013'+g.players[1]:''} players</span><span>\u00b7</span><span>${timeStr}</span>${g.avgRating?`<span>\u00b7</span><span>\u2605 ${g.avgRating}</span>`:''}</div>
-<div class="card-w"><span class="wdots">${wDots(g.weight)}</span>${wLabel(g.weight)}</div>
-<div class="card-desc">${esc(g.desc||'')}</div>
-${ae.length||p.length?`<div class="card-badges">${ae.length?`<span class="badge badge-e">${oe.length}/${ae.length} exp</span>`:''}${p.length?`<span class="badge">${p.length} play${p.length>1?'s':''}</span>`:''}${g.avgRating>=7.5?`<span class="badge badge-r">\u2605 ${g.avgRating}</span>`:''}</div>`:''}
-</div></div>`;
-  }).join('');
+function boxSvgPattern(cat){
+  const p=CAT_PATTERNS[cat]||CAT_PATTERNS.Strategy;
+  return`<svg class="box-pattern" viewBox="0 0 20 20" preserveAspectRatio="none"><path d="${p}" fill="none" stroke="white" stroke-width="1"/></svg>`;
 }
 
-/* ── detail modal ── */
+function renderBox(g){
+  const hex=catHex(g.cat);
+  const spineColor=darken(hex,35);
+  const gradTop=hex;
+  const gradBot=darken(hex,25);
+  const p=playsFor(g.id);
+  const ae=allExp(g);
+  const oe=ownedExp(g.id);
+  const hasImg=!!g.imageUrl;
+  const badges=[];
+  if(ae.length)badges.push(`${oe.length}/${ae.length} exp`);
+  if(p.length)badges.push(`${p.length} play${p.length>1?'s':''}`);
+
+  return`<div class="box" tabindex="0" data-id="${esc(g.id)}" onclick="openDet('${esc(g.id)}')" onkeydown="if(event.key==='Enter')openDet('${esc(g.id)}')">
+<div class="box-inner">
+<div class="box-spine" style="background:linear-gradient(180deg,${spineColor},${darken(hex,55)})"></div>
+<div class="box-face${hasImg?' has-img':''}" style="${hasImg?'':`background:linear-gradient(160deg,${gradTop},${gradBot})`}">
+${hasImg?`<img src="${esc(g.imageUrl)}" alt="${esc(g.name)}" loading="lazy">`:`
+${boxSvgPattern(g.cat)}
+<div class="box-title">${esc(g.name)}</div>
+<div class="box-meta">
+<span class="box-pl">${g.players[0]}\u2013${g.players[1]}p</span>
+<span class="box-wdots">${wDotsHtml(g.weight,'box-wd')}</span>
+</div>`}
+</div>
+${badges.length?`<div class="box-badge">${badges.map(b=>`<span>${esc(b)}</span>`).join('')}</div>`:''}
+</div>
+<div class="box-tooltip">${esc(g.name)}${g.avgRating?` \u2605 ${g.avgRating}`:''}</div>
+</div>`;
+}
+
+function renderShelves(){
+  const list=getFiltered();
+  const el=document.getElementById('shelves');
+  if(!list.length){
+    el.innerHTML=`<div class="shelf-row"><div class="shelf-books"><div class="no-res">No games match your filters.</div></div><div class="shelf-plank"></div><div class="shelf-edge"></div></div>`;
+    return;
+  }
+  const perRow=Math.max(2,Math.floor((el.clientWidth||900)/135));
+  const rows=[];
+  for(let i=0;i<list.length;i+=perRow){
+    rows.push(list.slice(i,i+perRow));
+  }
+  el.innerHTML=rows.map(row=>`<div class="shelf-row">
+<div class="shelf-books">${row.map(g=>renderBox(g)).join('')}</div>
+<div class="shelf-plank"></div>
+<div class="shelf-edge"></div>
+</div>`).join('');
+}
+
 function openDet(id){
   const g=GAMES.find(x=>x.id===id);if(!g)return;
   const c=catColor(g.cat);
+  const hex=catHex(g.cat);
   const ae=allExp(g);
   const oe=ownedExp(g.id);
   const p=playsFor(g.id).sort((a,b)=>b.date.localeCompare(a.date));
   const note=S.notes[g.id]||'';
   const timeStr=g.time>=120?Math.round(g.time/60)+' hrs':g.time+' min';
+  const hasImg=!!g.imageUrl;
   const dm=document.getElementById('det-m');
   dm.innerHTML=`
+<div class="m-cover" style="${hasImg?'':`background:linear-gradient(135deg,${hex},${darken(hex,30)})`}">
+${hasImg?`<img src="${esc(g.imageUrl)}" alt="${esc(g.name)}">`:`<div class="m-cover-ph"><div class="m-ph-title">${esc(g.name)}</div></div>`}
+</div>
 <div class="mh"><div class="mh-t">
 <div class="m-cat" style="color:${c}">${esc(g.cat||'')}</div>
 <div class="m-nm">${esc(g.name)}</div>
@@ -385,7 +461,7 @@ function openDet(id){
 <div class="m-stats">
 <span class="m-s"><strong>${g.players[0]}${g.players[1]!==g.players[0]?'\u2013'+g.players[1]:''}</strong> players</span>
 <span class="m-s"><strong>${timeStr}</strong></span>
-<span class="m-weight"><span class="wdots">${wDots(g.weight)}</span><strong>${wLabel(g.weight)}</strong> (${g.weight||'?'}/5)</span>
+<span class="m-weight"><span class="wdots">${wDotsHtml(g.weight,'wd')}</span><strong>${wLabel(g.weight)}</strong> (${g.weight||'?'}/5)</span>
 </div>
 <div class="m-rating">
 ${g.avgRating?`<span class="star">\u2605 ${g.avgRating}</span>`:''}
@@ -427,12 +503,11 @@ ${g.bggUrl?`<div class="m-bgg"><a class="bgg-lk" href="${esc(g.bggUrl)}" target=
 
 function closeOv(id){document.getElementById(id).classList.remove('open');document.body.style.overflow=''}
 
-/* ── expansion tracking ── */
 function togExp(gid,en,chk){
   if(!S.ownedExp[gid])S.ownedExp[gid]=[];
   if(chk){if(!S.ownedExp[gid].includes(en))S.ownedExp[gid].push(en)}
   else S.ownedExp[gid]=S.ownedExp[gid].filter(e=>e!==en);
-  saveS();renderStats();renderGrid();
+  saveS();renderStats();renderShelves();
   if(event){const item=event.target.closest('.exp-i');if(item)item.classList.toggle('owned',chk)}
 }
 function addExp(gid){
@@ -441,24 +516,22 @@ function addExp(gid){
   if(!S.customExp[gid])S.customExp[gid]=[];
   const g=GAMES.find(x=>x.id===gid);
   if(S.customExp[gid].includes(nm)||(g&&g.expansions.some(e=>(typeof e==='string'?e:e.name)===nm)))return;
-  S.customExp[gid].push(nm);saveS();openDet(gid);renderGrid();
+  S.customExp[gid].push(nm);saveS();openDet(gid);renderShelves();
 }
 
-/* ── play logging ── */
 function qPlay(gid){
   const date=document.getElementById('dp-d-'+gid)?.value;if(!date)return;
   const players=document.getElementById('dp-w-'+gid)?.value||'';
   const notes=document.getElementById('dp-n-'+gid)?.value||'';
   S.plays.push({id:uid(),gameId:gid,date,players,notes});
-  saveS();openDet(gid);renderStats();renderGrid();renderLog();
+  saveS();openDet(gid);renderStats();renderShelves();renderLog();
 }
 function delPlay(gid,pid){
   S.plays=S.plays.filter(p=>p.id!==pid);
-  saveS();openDet(gid);renderStats();renderGrid();renderLog();
+  saveS();openDet(gid);renderStats();renderShelves();renderLog();
 }
 function saveNote(gid,val){S.notes[gid]=val;saveS()}
 
-/* ── play log tab ── */
 function renderLog(){
   const el=document.getElementById('log-list');
   const sorted=[...S.plays].sort((a,b)=>b.date.localeCompare(a.date));
@@ -469,7 +542,6 @@ function renderLog(){
   }).join('');
 }
 
-/* ── wishlist tab ── */
 function renderWish(){
   const el=document.getElementById('wl-list');
   if(!S.wish.length){el.innerHTML='<div class="empty">Your wishlist is empty.</div>';return}
@@ -477,31 +549,26 @@ function renderWish(){
 }
 function delWish(i){S.wish.splice(i,1);saveS();renderWish()}
 
-/* ── finder ── */
-function applyFinder(){renderGrid()}
-function clearFinder(){document.getElementById('f-pl').value='';document.getElementById('f-tm').value='';document.getElementById('f-wt').value='';renderGrid()}
+function applyFinder(){renderShelves()}
+function clearFinder(){document.getElementById('f-pl').value='';document.getElementById('f-tm').value='';document.getElementById('f-wt').value='';renderShelves()}
 
-/* ── tabs ── */
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.tc').forEach(x=>x.classList.remove('active'));
   t.classList.add('active');document.getElementById('tc-'+t.dataset.tab).classList.add('active');
 }));
 
-/* ── category filter populate ── */
 const fcEl=document.getElementById('fcat');
 const usedCats=[...new Set(GAMES.map(g=>g.cat).filter(Boolean))].sort();
 usedCats.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;fcEl.appendChild(o)});
 
-/* ── filter events ── */
-document.getElementById('search').addEventListener('input',renderGrid);
-document.getElementById('fcat').addEventListener('change',renderGrid);
-document.getElementById('fsort').addEventListener('change',renderGrid);
-document.getElementById('f-pl').addEventListener('change',renderGrid);
-document.getElementById('f-tm').addEventListener('change',renderGrid);
-document.getElementById('f-wt').addEventListener('change',renderGrid);
+document.getElementById('search').addEventListener('input',renderShelves);
+document.getElementById('fcat').addEventListener('change',renderShelves);
+document.getElementById('fsort').addEventListener('change',renderShelves);
+document.getElementById('f-pl').addEventListener('change',renderShelves);
+document.getElementById('f-tm').addEventListener('change',renderShelves);
+document.getElementById('f-wt').addEventListener('change',renderShelves);
 
-/* ── log-play modal ── */
 document.getElementById('btn-lp').addEventListener('click',()=>{
   const sel=document.getElementById('lp-g');
   sel.innerHTML=GAMES.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
@@ -516,7 +583,6 @@ document.getElementById('lp-sv').addEventListener('click',()=>{
   saveS();closeOv('lp-ov');renderAll();
 });
 
-/* ── wishlist modal ── */
 document.getElementById('btn-aw').addEventListener('click',()=>{
   document.getElementById('wl-in').value='';document.getElementById('wl-nt').value='';
   document.getElementById('wl-ov').classList.add('open');document.body.style.overflow='hidden';
@@ -527,14 +593,14 @@ document.getElementById('wl-sv').addEventListener('click',()=>{
   saveS();closeOv('wl-ov');renderWish();renderStats();
 });
 
-/* ── overlay close ── */
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)closeOv(o.id)}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov.open').forEach(o=>closeOv(o.id))});
 
-/* ── render all ── */
-function renderAll(){renderStats();renderGrid();renderLog();renderWish()}
+let _resizeTimer;
+window.addEventListener('resize',()=>{clearTimeout(_resizeTimer);_resizeTimer=setTimeout(renderShelves,150)});
 
-/* ── hot reload ── */
+function renderAll(){renderStats();renderShelves();renderLog();renderWish()}
+
 if(window.claude?.hot){
   window.claude.hot.snapshot(()=>({S,openGame:document.getElementById('det-ov').classList.contains('open')?document.querySelector('.m-nm')?.textContent:null,tab:document.querySelector('.tab.active')?.dataset.tab,search:document.getElementById('search')?.value}));
   window.claude.hot.ready(d=>{
