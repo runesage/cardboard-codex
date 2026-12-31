@@ -20,7 +20,6 @@
   --sh-l:0 12px 40px rgba(44,41,38,.12);--r:8px;
   --shelf-top:#B08830;--shelf-mid:#96721A;--shelf-dark:#7A5C10;--shelf-edge:#5A4408;--shelf-shadow:#4A360A;
   --wall:#DED6C8;--wall-inner:#D4CABB;
-  --box-edge-h:48px;
   color-scheme:light;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -32,7 +31,6 @@
   --sh-s:0 1px 3px rgba(0,0,0,.2);--sh-m:0 4px 16px rgba(0,0,0,.25);--sh-l:0 12px 40px rgba(0,0,0,.4);
   --shelf-top:#5C4228;--shelf-mid:#4A3520;--shelf-dark:#3A2810;--shelf-edge:#2E1E0A;--shelf-shadow:#1A1008;
   --wall:#22262C;--wall-inner:#1E2228;
-  --box-edge-h:48px;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
@@ -44,7 +42,6 @@
   --sh-s:0 1px 3px rgba(0,0,0,.2);--sh-m:0 4px 16px rgba(0,0,0,.25);--sh-l:0 12px 40px rgba(0,0,0,.4);
   --shelf-top:#5C4228;--shelf-mid:#4A3520;--shelf-dark:#3A2810;--shelf-edge:#2E1E0A;--shelf-shadow:#1A1008;
   --wall:#22262C;--wall-inner:#1E2228;
-  --box-edge-h:48px;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -77,95 +74,78 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
 .btn-g{background:transparent;color:var(--pri);border:1px solid var(--border)}.btn-g:hover{background:var(--pri-soft)}
 .btn-sm{padding:6px 10px;font-size:.78rem}
 
-/* ═══ SHELVES ═══ */
+/* ═══ KALLAX SHELF ═══ */
 .shelves{padding-bottom:40px}
-.shelf-row{position:relative;margin-bottom:0}
-.shelf-back{
-  background:var(--wall-inner);
-  border:1px solid var(--border);border-bottom:none;
-  border-radius:4px 4px 0 0;
-  padding:6px 12px;
-  position:relative;
-  box-shadow:inset 0 2px 12px rgba(0,0,0,.08);
-  overflow:hidden;
-}
-.shelf-bracket-l,.shelf-bracket-r{
-  position:absolute;bottom:0;width:14px;height:60px;
-  background:linear-gradient(180deg,var(--shelf-top),var(--shelf-dark));
-  border-radius:2px 2px 0 0;
-  box-shadow:1px 0 3px rgba(0,0,0,.15);
-}
-.shelf-bracket-l{left:12px}
-.shelf-bracket-r{right:12px}
-.shelf-plank{
-  height:16px;position:relative;
+.kallax{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
   background:
-    repeating-linear-gradient(92deg,transparent,transparent 60px,rgba(0,0,0,.03) 60px,rgba(0,0,0,.03) 62px),
-    repeating-linear-gradient(88deg,transparent,transparent 90px,rgba(0,0,0,.02) 90px,rgba(0,0,0,.02) 91px),
-    linear-gradient(180deg,var(--shelf-top) 0%,var(--shelf-mid) 30%,var(--shelf-dark) 60%,var(--shelf-mid) 80%,var(--shelf-top) 100%);
-  box-shadow:0 2px 6px rgba(0,0,0,.2),0 4px 12px rgba(0,0,0,.1);
-  border-radius:0 0 2px 2px;
+    linear-gradient(180deg,var(--shelf-top) 0%,var(--shelf-mid) 50%,var(--shelf-dark) 100%);
+  border-radius:6px;
+  padding:10px;gap:10px;
+  box-shadow:var(--sh-m),inset 0 1px 0 rgba(255,255,255,.1);
 }
-.shelf-edge{
-  height:10px;
-  background:linear-gradient(180deg,var(--shelf-dark),var(--shelf-edge));
-  box-shadow:0 3px 8px rgba(0,0,0,.25);
-  border-radius:0 0 4px 4px;
-  margin-bottom:20px;
+.cube{
+  background:var(--wall-inner);
+  border-radius:3px;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  min-height:280px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.12),inset 0 0 0 1px rgba(0,0,0,.06);
+  overflow:hidden;
+  position:relative;
+}
+.cube::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,.03) 0%,transparent 30%,rgba(0,0,0,.04) 100%);
+  pointer-events:none;border-radius:3px;
 }
 
-/* ═══ FLAT-STACKED BOX SPINES ═══ */
-.shelf-stack{
-  display:flex;flex-direction:column;width:100%;
-}
+/* ═══ BOX SPINES ═══ */
 .box{
   width:100%;position:relative;cursor:pointer;outline:none;
   overflow:hidden;
   transition:transform .2s ease, box-shadow .2s ease;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 0 rgba(0,0,0,.18);
 }
-.box:focus-visible{outline:2px solid var(--pri);outline-offset:-2px;border-radius:1px}
+.box:focus-visible{outline:2px solid var(--pri);outline-offset:-2px}
 .box:hover{
-  transform:translateX(6px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 8px rgba(0,0,0,.25);
+  transform:translateX(5px);
+  box-shadow:2px 0 10px rgba(0,0,0,.2);
   z-index:5;
 }
-
-/* the spine — the full-width front edge of the box */
 .box-spine{
-  width:100%;height:var(--box-edge-h);
-  display:flex;align-items:center;padding:0 14px;gap:10px;
+  width:100%;
+  display:flex;align-items:center;padding:0 12px;gap:8px;
   position:relative;overflow:hidden;
 }
 .box-spine::before{
   content:'';position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.08) 0%,transparent 30%,rgba(0,0,0,.12) 90%,rgba(0,0,0,.2) 100%);
-  pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.1) 0%,transparent 25%,rgba(0,0,0,.08) 85%,rgba(0,0,0,.18) 100%);
+  pointer-events:none;z-index:1;
 }
 .box-spine::after{
   content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
-  background:rgba(0,0,0,.2);pointer-events:none;
+  background:rgba(0,0,0,.15);pointer-events:none;z-index:1;
 }
 .box-spine-img{
   position:absolute;inset:0;width:100%;height:100%;
   object-fit:cover;object-position:center 30%;
-  filter:brightness(.65) saturate(1.1);
+  filter:brightness(.6) saturate(1.15);
 }
 .box-spine-name{
-  font-family:var(--font-d);font-size:1rem;color:#fff;
-  text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 8px rgba(0,0,0,.3);
+  font-family:var(--font-d);font-size:.88rem;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.7),0 0 6px rgba(0,0,0,.3);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  position:relative;z-index:1;flex:1;
+  position:relative;z-index:2;flex:1;
   letter-spacing:.01em;
 }
 .box-spine-info{
-  font-size:.68rem;color:rgba(255,255,255,.7);
+  font-size:.62rem;color:rgba(255,255,255,.65);
   text-shadow:0 1px 2px rgba(0,0,0,.5);
-  white-space:nowrap;position:relative;z-index:1;
-  display:flex;align-items:center;gap:6px;
+  white-space:nowrap;position:relative;z-index:2;
+  display:flex;align-items:center;gap:4px;
 }
 .box-spine-dots{display:inline-flex;gap:1px}
-.box-spine-dot{width:5px;height:5px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:inline-block}
+.box-spine-dot{width:4px;height:4px;border-radius:50%;border:1px solid rgba(255,255,255,.45);display:inline-block}
 .box-spine-dot.f{background:rgba(255,255,255,.8);border-color:rgba(255,255,255,.8)}
 
 /* ═══ POPOUT ═══ */
@@ -279,14 +259,13 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
 .m2-act{display:flex;gap:10px;justify-content:flex-end;padding:16px 28px 24px}
 
 @media(max-width:600px){
-  :root{--box-edge-h:38px}
   header h1{font-size:1.5rem}
   .stats{gap:8px}.st{padding:10px 12px}.st .n{font-size:1.2rem}
   .finder{flex-direction:column;align-items:stretch;gap:8px}
-  .shelf-back{padding:4px 8px}
-  .shelf-bracket-l,.shelf-bracket-r{display:none}
-  .box-spine-name{font-size:.82rem}
-  .box-spine-info{font-size:.58rem}
+  .kallax{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));padding:6px;gap:6px}
+  .cube{min-height:220px}
+  .box-spine-name{font-size:.76rem}
+  .box-spine-info{font-size:.55rem}
   #popout{display:none!important}
   .mh{padding:20px 20px 0}.m-nm{font-size:1.3rem}
   .m-stats,.m-rating,.m-desc,.m-mechs,.m-bgg,.msec{padding-left:20px;padding-right:20px}
@@ -482,10 +461,10 @@ function getFiltered(){
 
 function spineHeight(g){
   const w=g.weight||2.5;
-  if(w<=1.5)return 36;
-  if(w<=2.5)return 44;
-  if(w<=3.5)return 52;
-  return 60;
+  if(w<=1.5)return 50;
+  if(w<=2.5)return 58;
+  if(w<=3.5)return 66;
+  return 74;
 }
 
 function renderBox(g){
@@ -516,32 +495,14 @@ function renderShelves(){
   const list=getFiltered();
   const el=document.getElementById('shelves');
   if(!list.length){
-    el.innerHTML=`<div class="shelf-row"><div class="shelf-back"><div class="no-res">No games match your filters.</div></div><div class="shelf-plank"></div><div class="shelf-edge"></div></div>`;
+    el.innerHTML=`<div class="kallax"><div class="cube" style="grid-column:1/-1;min-height:120px;justify-content:center;align-items:center"><div class="no-res">No games match your filters.</div></div></div>`;
     return;
   }
-  // Fill shelves based on total spine height; target ~280px per shelf
-  const targetH=280;
-  const rows=[];
-  let cur=[];let curH=0;
-  for(const g of list){
-    const h=spineHeight(g);
-    if(curH+h>targetH&&cur.length){
-      rows.push(cur);cur=[g];curH=h;
-    }else{
-      cur.push(g);curH+=h;
-    }
-  }
-  if(cur.length)rows.push(cur);
+  // Group into cubes of 4
+  const cubes=[];
+  for(let i=0;i<list.length;i+=4) cubes.push(list.slice(i,i+4));
 
-  el.innerHTML=rows.map(row=>`<div class="shelf-row">
-<div class="shelf-back">
-<div class="shelf-bracket-l"></div>
-<div class="shelf-bracket-r"></div>
-<div class="shelf-stack">${row.map(g=>renderBox(g)).join('')}</div>
-</div>
-<div class="shelf-plank"></div>
-<div class="shelf-edge"></div>
-</div>`).join('');
+  el.innerHTML=`<div class="kallax">${cubes.map(cube=>`<div class="cube">${cube.map(g=>renderBox(g)).join('')}</div>`).join('')}</div>`;
 }
 
 /* ═══ POPOUT ═══ */
