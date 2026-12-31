@@ -1604,7 +1604,7 @@
       "notes": ""
     },
     {
-      "bggId": null,
+      "bggId": 237500,
       "name": "Buzzed",
       "description": "A drinking party game with trivia, challenges, and group votes. Simple rules, big laughs, and best enjoyed with friends who don't take themselves too seriously. Each card poses a scenario and the group drinks accordingly.",
       "players": [
@@ -1630,7 +1630,7 @@
       "notes": ""
     },
     {
-      "bggId": null,
+      "bggId": 250808,
       "name": "Hero: Tales of the Tomes",
       "description": "A tactical card game where heroes with unique abilities face off in strategic battles. Build your team, plan your approach, and outmaneuver opponents through clever card play and positioning. Combines hand management with tactical combat decisions.",
       "players": [
