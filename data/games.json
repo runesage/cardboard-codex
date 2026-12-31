@@ -528,7 +528,7 @@
       "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/en/a/a3/Catan-2015-boxart.jpg"
     },
     {
-      "bggId": null,
+      "bggId": 258859,
       "name": "Unrivaled",
       "description": "A tactical two-player combat game where iconic characters face off with unique decks and abilities. Fast, asymmetric, and endlessly replayable as different matchups create entirely different dynamics. Each character plays completely differently.",
       "players": [
@@ -711,7 +711,7 @@
       "notes": ""
     },
     {
-      "bggId": null,
+      "bggId": 251349,
       "name": "Miskatonic University: The Restricted Collection",
       "description": "A Lovecraftian card game set in the infamous university. Manage your studies and sanity while uncovering eldritch horrors lurking in the library stacks. Balance acquiring forbidden knowledge against the creeping madness it brings.",
       "players": [
@@ -907,7 +907,7 @@
       "notes": ""
     },
     {
-      "bggId": null,
+      "bggId": 190333,
       "name": "Fire of Eidolon",
       "description": "A cooperative dungeon crawl where heroes work together to restore a sacred flame before darkness consumes the world. Navigate rooms, fight monsters, and coordinate your team's unique abilities. Features real-time and turn-based modes for different experiences.",
       "players": [
@@ -1381,8 +1381,8 @@
       "notes": ""
     },
     {
-      "bggId": null,
-      "name": "The Gamemakers",
+      "bggId": 447776,
+      "name": "The Game Makers",
       "description": "A meta board game about designing and publishing board games. Manage resources and creativity while navigating the competitive tabletop industry. A fun, thematic experience for anyone who loves the hobby.",
       "players": [
         2,
@@ -1631,7 +1631,7 @@
     },
     {
       "bggId": null,
-      "name": "Heroes: Tales of the Tome",
+      "name": "Hero: Tales of the Tomes",
       "description": "A tactical card game where heroes with unique abilities face off in strategic battles. Build your team, plan your approach, and outmaneuver opponents through clever card play and positioning. Combines hand management with tactical combat decisions.",
       "players": [
         2,
@@ -1799,7 +1799,7 @@
       "thumbnailUrl": "https://upload.wikimedia.org/wikipedia/en/e/ee/Gloomhaven_Cover_Art.jpg"
     },
     {
-      "bggId": null,
+      "bggId": 107604,
       "name": "Privacy",
       "description": "An anonymous voting game that reveals surprising truths about the group. Personal questions with hidden answers lead to hilarious discussions as you try to guess how many people answered yes. The less you know your friends, the more you learn.",
       "players": [
