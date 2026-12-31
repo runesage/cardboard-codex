@@ -20,7 +20,7 @@
   --sh-l:0 12px 40px rgba(44,41,38,.12);--r:8px;
   --shelf-top:#B08830;--shelf-mid:#96721A;--shelf-dark:#7A5C10;--shelf-edge:#5A4408;--shelf-shadow:#4A360A;
   --wall:#DED6C8;--wall-inner:#D4CABB;
-  --box-w:155px;--box-h:155px;--box-depth:22px;
+  --box-edge-h:48px;
   color-scheme:light;
 }
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
@@ -32,7 +32,7 @@
   --sh-s:0 1px 3px rgba(0,0,0,.2);--sh-m:0 4px 16px rgba(0,0,0,.25);--sh-l:0 12px 40px rgba(0,0,0,.4);
   --shelf-top:#5C4228;--shelf-mid:#4A3520;--shelf-dark:#3A2810;--shelf-edge:#2E1E0A;--shelf-shadow:#1A1008;
   --wall:#22262C;--wall-inner:#1E2228;
-  --box-w:155px;--box-h:155px;--box-depth:22px;
+  --box-edge-h:48px;
   color-scheme:dark;
 }}
 :root[data-theme="dark"]{
@@ -44,7 +44,7 @@
   --sh-s:0 1px 3px rgba(0,0,0,.2);--sh-m:0 4px 16px rgba(0,0,0,.25);--sh-l:0 12px 40px rgba(0,0,0,.4);
   --shelf-top:#5C4228;--shelf-mid:#4A3520;--shelf-dark:#3A2810;--shelf-edge:#2E1E0A;--shelf-shadow:#1A1008;
   --wall:#22262C;--wall-inner:#1E2228;
-  --box-w:155px;--box-h:155px;--box-depth:22px;
+  --box-edge-h:48px;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -84,11 +84,10 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
   background:var(--wall-inner);
   border:1px solid var(--border);border-bottom:none;
   border-radius:4px 4px 0 0;
-  padding:24px 30px 16px;
-  display:flex;align-items:flex-end;justify-content:center;gap:20px;flex-wrap:wrap;
+  padding:6px 12px;
   position:relative;
   box-shadow:inset 0 2px 12px rgba(0,0,0,.08);
-  perspective:900px;
+  overflow:hidden;
 }
 .shelf-bracket-l,.shelf-bracket-r{
   position:absolute;bottom:0;width:14px;height:60px;
@@ -115,80 +114,59 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
   margin-bottom:20px;
 }
 
-/* ═══ STACKED 3D BOXES ═══ */
-.stack{
-  display:flex;flex-direction:column;align-items:center;
-  position:relative;
+/* ═══ FLAT-STACKED BOX SPINES ═══ */
+.shelf-stack{
+  display:flex;flex-direction:column;width:100%;
 }
 .box{
-  width:var(--box-w);position:relative;cursor:pointer;outline:none;
-  transform-style:preserve-3d;
-  transform:rotateX(52deg) rotateZ(var(--rot,0deg));
-  transition:transform .3s ease, margin .3s ease, z-index 0s;
-  will-change:transform;
-  z-index:1;
-}
-.box:focus-visible{outline:2px solid var(--pri);outline-offset:4px;border-radius:3px}
-.box+.box{margin-top:-80px}
-.box:hover{
-  transform:rotateX(52deg) rotateZ(0deg) translateZ(28px) translateY(-14px);
-  z-index:10;
-}
-
-/* lid — the box cover viewed from above */
-.box-lid{
-  width:var(--box-w);height:var(--box-h);
-  border-radius:3px;overflow:hidden;position:relative;
-  box-shadow:0 4px 12px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.2);
-}
-.box-lid::after{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(160deg,rgba(255,255,255,.18) 0%,transparent 40%,rgba(0,0,0,.12) 100%);
-  pointer-events:none;border-radius:3px;
-}
-.box-lid img{width:100%;height:100%;object-fit:cover;display:block}
-
-/* front edge — visible thickness of the box */
-.box-edge{
-  width:var(--box-w);height:var(--box-depth);
-  position:absolute;bottom:0;left:0;
-  transform:rotateX(-90deg);
-  transform-origin:bottom center;
-  border-radius:0 0 2px 2px;
-  display:flex;align-items:center;justify-content:center;
+  width:100%;position:relative;cursor:pointer;outline:none;
   overflow:hidden;
-  box-shadow:0 2px 6px rgba(0,0,0,.3);
+  transition:transform .2s ease, box-shadow .2s ease;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 0 rgba(0,0,0,.18);
 }
-.box-edge-name{
-  font-family:var(--font-d);font-size:.52rem;color:rgba(255,255,255,.8);
-  text-shadow:0 1px 1px rgba(0,0,0,.4);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  max-width:calc(var(--box-w) - 16px);letter-spacing:.03em;
+.box:focus-visible{outline:2px solid var(--pri);outline-offset:-2px;border-radius:1px}
+.box:hover{
+  transform:translateX(6px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 2px 8px rgba(0,0,0,.25);
+  z-index:5;
 }
 
-/* placeholder cover for games without images */
-.box-cover{
-  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:12px;position:relative;overflow:hidden;
+/* the spine — the full-width front edge of the box */
+.box-spine{
+  width:100%;height:var(--box-edge-h);
+  display:flex;align-items:center;padding:0 14px;gap:10px;
+  position:relative;overflow:hidden;
 }
-.box-cover::before{
-  content:'';position:absolute;inset:5px;border:1.5px solid rgba(255,255,255,.2);border-radius:2px;pointer-events:none;
+.box-spine::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.08) 0%,transparent 30%,rgba(0,0,0,.12) 90%,rgba(0,0,0,.2) 100%);
+  pointer-events:none;
 }
-.box-cover svg.box-pat{position:absolute;inset:0;width:100%;height:100%;opacity:.07;pointer-events:none}
-.box-cover-name{
-  font-family:var(--font-d);font-size:.92rem;color:#fff;text-align:center;
-  text-shadow:0 1px 4px rgba(0,0,0,.5);line-height:1.25;
-  max-height:4.5em;overflow:hidden;padding:0 4px;
-  position:relative;z-index:1;word-break:break-word;
+.box-spine::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:rgba(0,0,0,.2);pointer-events:none;
 }
-.box-cover-foot{
-  position:absolute;bottom:10px;left:10px;right:10px;
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:.64rem;color:rgba(255,255,255,.65);z-index:1;
+.box-spine-img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:center 30%;
+  filter:brightness(.65) saturate(1.1);
 }
-.box-cover-foot .bwdots{display:inline-flex;gap:1px}
-.box-cover-foot .bwd{width:5px;height:5px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:inline-block}
-.box-cover-foot .bwd.f{background:rgba(255,255,255,.85);border-color:rgba(255,255,255,.85)}
+.box-spine-name{
+  font-family:var(--font-d);font-size:1rem;color:#fff;
+  text-shadow:0 1px 3px rgba(0,0,0,.6),0 0 8px rgba(0,0,0,.3);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  position:relative;z-index:1;flex:1;
+  letter-spacing:.01em;
+}
+.box-spine-info{
+  font-size:.68rem;color:rgba(255,255,255,.7);
+  text-shadow:0 1px 2px rgba(0,0,0,.5);
+  white-space:nowrap;position:relative;z-index:1;
+  display:flex;align-items:center;gap:6px;
+}
+.box-spine-dots{display:inline-flex;gap:1px}
+.box-spine-dot{width:5px;height:5px;border-radius:50%;border:1px solid rgba(255,255,255,.5);display:inline-block}
+.box-spine-dot.f{background:rgba(255,255,255,.8);border-color:rgba(255,255,255,.8)}
 
 /* ═══ POPOUT ═══ */
 #popout{
@@ -301,15 +279,14 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
 .m2-act{display:flex;gap:10px;justify-content:flex-end;padding:16px 28px 24px}
 
 @media(max-width:600px){
-  :root{--box-w:120px;--box-h:120px;--box-depth:16px}
+  :root{--box-edge-h:38px}
   header h1{font-size:1.5rem}
   .stats{gap:8px}.st{padding:10px 12px}.st .n{font-size:1.2rem}
   .finder{flex-direction:column;align-items:stretch;gap:8px}
-  .shelf-back{padding:16px 16px 10px;gap:12px}
+  .shelf-back{padding:4px 8px}
   .shelf-bracket-l,.shelf-bracket-r{display:none}
-  .box+.box{margin-top:-64px}
-  .box-cover-name{font-size:.72rem}
-  .box-edge-name{font-size:.44rem}
+  .box-spine-name{font-size:.82rem}
+  .box-spine-info{font-size:.58rem}
   #popout{display:none!important}
   .mh{padding:20px 20px 0}.m-nm{font-size:1.3rem}
   .m-stats,.m-rating,.m-desc,.m-mechs,.m-bgg,.msec{padding-left:20px;padding-right:20px}
@@ -321,7 +298,7 @@ header h1{font-family:var(--font-d);font-size:2.1rem;font-weight:400;letter-spac
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
-  .box{transform:rotateX(0)!important}
+  .box{transform:none!important}
 }
 </style>
 </head>
@@ -503,29 +480,34 @@ function getFiltered(){
   return list;
 }
 
+function spineHeight(g){
+  const w=g.weight||2.5;
+  if(w<=1.5)return 36;
+  if(w<=2.5)return 44;
+  if(w<=3.5)return 52;
+  return 60;
+}
+
 function renderBox(g){
   const hex=catHex(g.cat);
-  const edgeHex=darken(hex,45);
+  const h=spineHeight(g);
   const hasImg=!!g.imageUrl;
-  const pat=CAT_PAT[g.cat]||CAT_PAT.Strategy;
   const wn=Math.round(g.weight||0);
-  const wdots=Array.from({length:5},(_,i)=>`<span class="bwd${i<wn?' f':''}"></span>`).join('');
+  const wdots=Array.from({length:5},(_,i)=>`<span class="box-spine-dot${i<wn?' f':''}"></span>`).join('');
 
-  const lidContent=hasImg
-    ?`<img src="${esc(g.imageUrl)}" alt="${esc(g.name)}" loading="lazy">`
-    :`<div class="box-cover" style="background:linear-gradient(145deg,${lighten(hex,15)},${hex} 40%,${darken(hex,20)})">
-<svg class="box-pat" viewBox="0 0 155 155"><defs><pattern id="p-${esc(g.id)}" patternUnits="userSpaceOnUse" width="20" height="20"><path d="${pat}" fill="none" stroke="white" stroke-width=".8"/></pattern></defs><rect width="155" height="155" fill="url(#p-${esc(g.id)})"/></svg>
-<div class="box-cover-name">${esc(g.name)}</div>
-<div class="box-cover-foot"><span>${g.players[0]}\u2013${g.players[1]}P</span><span class="bwdots">${wdots}</span></div>
-</div>`;
+  const imgBg=hasImg
+    ?`<img class="box-spine-img" src="${esc(g.imageUrl)}" alt="" loading="lazy" onerror="this.remove()">`
+    :'';
 
-  const rot=((g.name.length*7+g.name.charCodeAt(0))%7-3)*0.8;
-  return`<div class="box" tabindex="0" data-id="${esc(g.id)}" style="--rot:${rot}deg"
+  const bgStyle=`background:linear-gradient(135deg,${lighten(hex,10)},${hex} 50%,${darken(hex,15)})`;
+
+  return`<div class="box" tabindex="0" data-id="${esc(g.id)}"
   onmouseenter="showPop(this,'${esc(g.id)}')" onmouseleave="hidePop()"
   onclick="hidePop();openDet('${esc(g.id)}')" onkeydown="if(event.key==='Enter'){hidePop();openDet('${esc(g.id)}')}">
-<div class="box-lid">${lidContent}</div>
-<div class="box-edge" style="background:linear-gradient(180deg,${edgeHex},${darken(hex,65)})">
-<span class="box-edge-name">${esc(g.name)}</span>
+<div class="box-spine" style="height:${h}px;${bgStyle}">
+${imgBg}
+<span class="box-spine-name">${esc(g.name)}</span>
+<span class="box-spine-info"><span>${g.players[0]}\u2013${g.players[1]}P</span><span class="box-spine-dots">${wdots}</span></span>
 </div>
 </div>`;
 }
@@ -537,19 +519,25 @@ function renderShelves(){
     el.innerHTML=`<div class="shelf-row"><div class="shelf-back"><div class="no-res">No games match your filters.</div></div><div class="shelf-plank"></div><div class="shelf-edge"></div></div>`;
     return;
   }
-  // Group games into stacks of 2, then arrange stacks into rows
-  const stackSize=2;
-  const stacks=[];
-  for(let i=0;i<list.length;i+=stackSize) stacks.push(list.slice(i,i+stackSize));
-  const stackW=180;
-  const perRow=Math.max(1,Math.floor((el.clientWidth||900)/stackW));
+  // Fill shelves based on total spine height; target ~280px per shelf
+  const targetH=280;
   const rows=[];
-  for(let i=0;i<stacks.length;i+=perRow) rows.push(stacks.slice(i,i+perRow));
+  let cur=[];let curH=0;
+  for(const g of list){
+    const h=spineHeight(g);
+    if(curH+h>targetH&&cur.length){
+      rows.push(cur);cur=[g];curH=h;
+    }else{
+      cur.push(g);curH+=h;
+    }
+  }
+  if(cur.length)rows.push(cur);
+
   el.innerHTML=rows.map(row=>`<div class="shelf-row">
 <div class="shelf-back">
 <div class="shelf-bracket-l"></div>
 <div class="shelf-bracket-r"></div>
-${row.map(stack=>`<div class="stack">${stack.map(g=>renderBox(g)).join('')}</div>`).join('')}
+<div class="shelf-stack">${row.map(g=>renderBox(g)).join('')}</div>
 </div>
 <div class="shelf-plank"></div>
 <div class="shelf-edge"></div>
